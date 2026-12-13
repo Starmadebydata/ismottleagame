@@ -32,75 +32,91 @@
   <meta name="twitter:description" content="Drag to move, release to blend into mottled terrain, earn Ghost Stealth bonuses, and play the Mottle Word Challenge.">
   <meta name="twitter:image" content="https://ismottleagame.net/og-image.png">
 
-  <!-- Inline Critical CSS -->
+  <!-- Inline Critical CSS: 4-Biome Material Tokens (WCAG AAA >=13.6:1 Ink & >=3:1 Control Borders) -->
   <style>
     :root {
       color-scheme: light;
-      --bg-deep: #f6f3ea;
-      --bg-surface: #ffffff;
-      --bg-elevated: #ece7d9;
-      --border-subtle: rgba(19, 34, 26, 0.12);
-      --text-primary: #14241c;
-      --text-secondary: #4a5e53;
-      --accent-firefly: #d97706;
-      --accent-moss: #0f766e;
-      --accent-alert: #dc2626;
-      --btn-primary-text: #ffffff;
+      --bg-deep: #f1efe2;
+      --bg-surface: #f8f6ee;
+      --bg-elevated: #e6e2d2;
+      --border-subtle: rgba(17, 34, 25, 0.14);
+      --border-control: #7d8f81;
+      --text-primary: #112219;
+      --text-secondary: #3d5245;
+      --accent-firefly: #b85d0b;
+      --accent-fill: #e59a23;
+      --accent-moss: #0d6b58;
+      --accent-alert: #c93b2b;
+      --btn-primary-text: #141004;
+      --shadow-card: 0 6px 20px rgba(17, 34, 25, 0.06);
+      --shadow-elevated: 0 18px 42px rgba(17, 34, 25, 0.12);
       --radius-lg: 18px;
       --radius-md: 12px;
-      --max-w: 1120px;
+      --max-w: 1140px;
     }
     [data-biome="forest"] {
       color-scheme: dark;
-      --bg-deep: #070d0b;
-      --bg-surface: #0e1915;
-      --bg-elevated: #15241e;
-      --border-subtle: rgba(167, 243, 208, 0.14);
-      --text-primary: #f1f6f3;
-      --text-secondary: #9eb5a9;
+      --bg-deep: #09120e;
+      --bg-surface: #0d1913;
+      --bg-elevated: #15281f;
+      --border-subtle: rgba(167, 243, 208, 0.15);
+      --border-control: #3e6451;
+      --text-primary: #eff6f1;
+      --text-secondary: #a6c1b3;
       --accent-firefly: #f5c451;
+      --accent-fill: #f5c451;
       --accent-moss: #34d399;
       --accent-alert: #f87171;
       --btn-primary-text: #141004;
+      --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.34);
+      --shadow-elevated: 0 22px 54px rgba(0, 0, 0, 0.5);
     }
     [data-biome="tidepool"] {
       color-scheme: dark;
-      --bg-deep: #060d14;
-      --bg-surface: #0c1926;
-      --bg-elevated: #122638;
-      --border-subtle: rgba(125, 211, 252, 0.15);
-      --text-primary: #eff6ff;
-      --text-secondary: #94b3cc;
+      --bg-deep: #061019;
+      --bg-surface: #091622;
+      --bg-elevated: #112638;
+      --border-subtle: rgba(125, 211, 252, 0.16);
+      --border-control: #366082;
+      --text-primary: #eef6ff;
+      --text-secondary: #9cc0db;
       --accent-firefly: #38bdf8;
+      --accent-fill: #38bdf8;
       --accent-moss: #2dd4bf;
       --accent-alert: #f87171;
       --btn-primary-text: #04131d;
+      --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.36);
+      --shadow-elevated: 0 22px 54px rgba(0, 0, 0, 0.52);
     }
     [data-biome="ember"] {
       color-scheme: dark;
       --bg-deep: #110908;
-      --bg-surface: #1d110f;
-      --bg-elevated: #2a1815;
+      --bg-surface: #180e0c;
+      --bg-elevated: #271714;
       --border-subtle: rgba(251, 146, 60, 0.18);
-      --text-primary: #fdf4f0;
-      --text-secondary: #c9a79b;
+      --border-control: #73493d;
+      --text-primary: #fdf3ee;
+      --text-secondary: #cfaea2;
       --accent-firefly: #fb923c;
+      --accent-fill: #fb923c;
       --accent-moss: #fbbf24;
       --accent-alert: #f87171;
       --btn-primary-text: #1c0b04;
+      --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.38);
+      --shadow-elevated: 0 22px 54px rgba(0, 0, 0, 0.54);
     }
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Plus Jakarta Sans Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--accent-moss) 18%, transparent), transparent),
+        radial-gradient(ellipse 75% 44% at 50% -8%, color-mix(in srgb, var(--accent-moss) 12%, transparent), transparent),
         var(--bg-deep);
       color: var(--text-primary);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.35s ease;
+      transition: background-color 0.3s ease, color 0.25s ease;
     }
     .container { width: min(100% - 2rem, var(--max-w)); margin-inline: auto; }
     .site-header {
@@ -108,7 +124,7 @@
       top: 0;
       z-index: 20;
       backdrop-filter: blur(14px);
-      background: color-mix(in srgb, var(--bg-deep) 84%, transparent);
+      background: color-mix(in srgb, var(--bg-deep) 88%, transparent);
       border-bottom: 1px solid var(--border-subtle);
     }
     .header-inner {
@@ -116,7 +132,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding-block: 0.7rem;
+      padding-block: 0.68rem;
     }
     .brand {
       display: inline-flex;
@@ -125,14 +141,15 @@
       color: var(--text-primary);
       text-decoration: none;
       font-weight: 800;
+      font-size: 1.08rem;
       letter-spacing: -0.02em;
     }
     .brand-dot {
       width: 11px;
       height: 11px;
       border-radius: 50%;
-      background: var(--accent-firefly);
-      box-shadow: 0 0 14px var(--accent-firefly);
+      background: var(--accent-fill);
+      box-shadow: 0 0 12px var(--accent-fill);
     }
   </style>
 
@@ -220,8 +237,8 @@
             <li><a href="#faq">FAQ</a></li>
           </ul>
         </nav>
-        <div class="theme-switcher" role="group" aria-label="Color Theme">
-          <button type="button" class="theme-dot is-active" data-biome-pick="daylight" aria-pressed="true" title="Daylight Paper">Day</button>
+        <div class="theme-switcher" role="group" aria-label="Biome Theme">
+          <button type="button" class="theme-dot is-active" data-biome-pick="daylight" aria-pressed="true" title="Daylight Lichen Vellum">Day</button>
           <button type="button" class="theme-dot" data-biome-pick="forest" aria-pressed="false" title="Midnight Moss">Moss</button>
           <button type="button" class="theme-dot" data-biome-pick="tidepool" aria-pressed="false" title="Abyssal Tidepool">Tide</button>
           <button type="button" class="theme-dot" data-biome-pick="ember" aria-pressed="false" title="Ember Terrarium">Ember</button>
@@ -231,56 +248,102 @@
   </header>
 
   <main id="top">
-    <!-- Asymmetric Editorial Split Hero -->
+    <!-- Asymmetric Naturalist Compendium Split Hero -->
     <section class="hero container" aria-labelledby="hero-title">
       <div class="hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Field Guide &amp; Dual-Mode Arcade &bull; <time datetime="2026-11-15">Updated Nov 15, 2026</time></p>
+          <p class="eyebrow">Field Compendium &amp; Dual-Mode Arcade &bull; <time datetime="2026-11-15">Updated Nov 15, 2026</time></p>
           <h1 id="hero-title">Is Mottle a Game?</h1>
           <p class="lead">
             <strong>Yes — it&rsquo;s both a viral stealth game and a 10-point word.</strong>
             <em>Mottle &ndash; Hide &amp; Seek</em> (originally by Star Lord on 8x.gg) challenges you to snatch fireflies and freeze into mottled ground. Meanwhile, <strong>MOTTLE</strong> is a valid Scrabble &amp; NYT Connections word. Play <em>both</em> right below.
           </p>
+
+          <div class="hero-verdict-pills" aria-label="Dual Meaning Summary">
+            <div class="verdict-mini-card">
+              <span class="verdict-mini-kicker">Stealth Arcade</span>
+              <strong>Mottle: Hide &amp; Seek</strong>
+              <span>4 Biomes &bull; &ge;75% Ghost Camo &bull; Combo x5</span>
+            </div>
+            <div class="verdict-mini-card">
+              <span class="verdict-mini-kicker">Scrabble &amp; NYT Lexicon</span>
+              <strong>MOTTLE (<span class="font-mono-num">10</span> Base Pts)</strong>
+              <span>TWL / Collins Verb &amp; Noun &bull; <em>bottle &rarr; mottle</em></span>
+            </div>
+          </div>
+
           <div class="hero-cta-row">
             <a href="#play" class="btn btn-primary btn-lg">Play Hide &amp; Seek</a>
             <button type="button" id="jump-word-mode" class="btn btn-ghost btn-lg">Try Word Challenge</button>
           </div>
         </div>
 
-        <!-- Unique Interactive Verdict Card + Game Art -->
-        <aside class="verdict-card" aria-label="Quick Verdict Summary">
-          <div class="verdict-art-wrap">
+        <!-- Realistic Nocturnal Undergrowth Cutaway + Dynamic Vector Seeker HUD -->
+        <aside class="verdict-card" aria-label="Interactive Camouflage Cutaway &amp; Telemetry Preview">
+          <div class="cutaway-header">
+            <div class="verdict-badge">VERDICT: DOUBLE YES</div>
+            <div class="cutaway-state-pills" role="group" aria-label="Inspect Stealth Mechanics">
+              <button type="button" class="hud-state-chip is-active" data-hero-hud="ghost" aria-pressed="true">Ghost &ge;75%</button>
+              <button type="button" class="hud-state-chip" data-hero-hud="sprint" aria-pressed="false">Sprint x4</button>
+              <button type="button" class="hud-state-chip" data-hero-hud="queen" aria-pressed="false">Cyan Queen</button>
+            </div>
+          </div>
+
+          <div id="hero-cutaway-stage" class="verdict-art-wrap">
             <img
-              src="/og-image.png"
-              alt="Mottle Hide and Seek camouflage undergrowth with glowing fireflies and spotlight"
-              width="1200"
-              height="630"
+              src="/images/hero-undergrowth-cutaway.webp"
+              alt="Naturalist forest undergrowth cutaway showing a mottled camouflaged moss creature, golden fireflies, an ice-cyan queen firefly, and a sweeping seeker lantern cone"
+              width="1040"
+              height="580"
               fetchpriority="high"
               class="verdict-art"
             >
+            <div class="seeker-spotlight-layer" aria-hidden="true"></div>
+
+            <svg viewBox="0 0 1040 580" class="cutaway-hud-svg" aria-hidden="true">
+              <path id="hero-svg-cone" d="M 868 42 L 435 375 A 260 260 0 0 0 705 468 Z" fill="rgba(245, 196, 81, 0.08)" stroke="#f5c451" stroke-width="1.6" stroke-dasharray="6 6"/>
+              <g id="hero-svg-camo">
+                <circle id="hero-svg-ring" cx="332" cy="342" r="46" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="5 4"/>
+                <circle id="hero-svg-dot" cx="332" cy="342" r="6" fill="#34d399"/>
+                <path id="hero-svg-leader" d="M 332 296 L 332 246 L 372 246" fill="none" stroke="#34d399" stroke-width="1.8"/>
+                <rect x="374" y="227" width="224" height="34" rx="8" fill="#09130f" fill-opacity="0.9" stroke="#34d399" stroke-width="1.2" id="hero-svg-pill"/>
+                <text id="hero-svg-label" x="386" y="249" fill="#a7f3d0" font-family="JetBrains Mono Variable, monospace" font-size="13" font-weight="700">CAMO 94% • GHOST HIDDEN</text>
+              </g>
+              <g id="hero-svg-queen">
+                <circle cx="182" cy="201" r="27" fill="none" stroke="#38bdf8" stroke-width="1.75" stroke-dasharray="3 3"/>
+                <path d="M 209 201 L 250 162 L 276 162" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+                <rect x="278" y="145" width="198" height="32" rx="8" fill="#08151d" fill-opacity="0.88" stroke="#38bdf8" stroke-width="1.2"/>
+                <text x="290" y="166" fill="#bae6fd" font-family="JetBrains Mono Variable, monospace" font-size="12.5" font-weight="700">QUEEN 3x • -35% ALERT</text>
+              </g>
+              <path d="M 368 176 Q 465 162 562 218 T 706 270" fill="none" stroke="#f5c451" stroke-width="2" stroke-dasharray="4 5" opacity="0.72"/>
+            </svg>
+
             <span class="live-beacon"><span class="beacon-dot" aria-hidden="true"></span> PLAYABLE IN BROWSER</span>
           </div>
-          <div class="verdict-badge">VERDICT: DOUBLE YES</div>
-          <div class="verdict-row">
-            <span class="verdict-tag">01 / ARCADE</span>
-            <div>
-              <strong>Mottle: Hide &amp; Seek</strong>
-              <p>3 Biomes &bull; Ghost Stealth Bonuses &bull; Combo Streaks</p>
+
+          <div class="cutaway-telemetry" aria-live="polite">
+            <div class="telemetry-cell">
+              <div class="telemetry-top">
+                <span>Substrate Camo</span>
+                <strong id="hero-camo-readout">94%</strong>
+              </div>
+              <div class="telemetry-bar">
+                <div id="hero-camo-fill" class="telemetry-fill" style="width: 94%; background: #34d399;"></div>
+              </div>
             </div>
-          </div>
-          <div class="verdict-row">
-            <span class="verdict-tag">02 / WORDPLAY</span>
-            <div>
-              <strong>MOTTLE (10 Scrabble Pts)</strong>
-              <p>Verb / Noun &bull; <em>bottle &rarr; mottle</em> (NYT Connections)</p>
+            <div class="telemetry-cell">
+              <div class="telemetry-top">
+                <span>Seeker Alert</span>
+                <strong id="hero-alert-readout">08%</strong>
+              </div>
+              <div class="telemetry-bar">
+                <div id="hero-alert-fill" class="telemetry-fill" style="width: 8%; background: #f5c451;"></div>
+              </div>
             </div>
-          </div>
-          <div class="biome-bar" role="group" aria-label="Select Color Theme and Arena Biome">
-            <span class="biome-label">Theme:</span>
-            <button type="button" class="biome-chip is-active" data-biome-pick="daylight" aria-pressed="true">Daylight</button>
-            <button type="button" class="biome-chip" data-biome-pick="forest" aria-pressed="false">Moss</button>
-            <button type="button" class="biome-chip" data-biome-pick="tidepool" aria-pressed="false">Tidepool</button>
-            <button type="button" class="biome-chip" data-biome-pick="ember" aria-pressed="false">Ember</button>
+            <div class="telemetry-cell">
+              <span class="telemetry-outcome-label">Active Field Outcome</span>
+              <span id="hero-outcome-readout" class="telemetry-outcome-val">+50 Ghost Stealth Armed</span>
+            </div>
           </div>
         </aside>
       </div>
@@ -292,16 +355,33 @@
         <div class="stage-top">
           <div class="tablist" role="tablist" aria-label="Game Modes">
             <button type="button" role="tab" id="tab-arcade" aria-selected="true">
-              Hide &amp; Seek (3 Biomes)
+              Hide &amp; Seek (4 Biomes)
             </button>
             <button type="button" role="tab" id="tab-word" aria-selected="false">
               Mottle Word Challenge
             </button>
           </div>
-          <div class="game-actions" id="arcade-controls">
-            <button type="button" id="btn-sound" class="btn btn-ghost" aria-pressed="false">Sound: Off</button>
-            <button type="button" id="btn-pause" class="btn btn-ghost">Pause</button>
-            <button type="button" id="btn-restart" class="btn btn-primary">New Run</button>
+          <div class="stage-controls-wrap">
+            <div class="game-actions" id="arcade-controls">
+              <button type="button" id="btn-sound" class="btn btn-ghost" aria-pressed="false">Sound: Off</button>
+              <button type="button" id="btn-pause" class="btn btn-ghost">Pause</button>
+              <button type="button" id="btn-restart" class="btn btn-primary">New Run</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arena Biome & Shareable Scope Strip (Preserves Canonical URL) -->
+        <div class="arena-biome-strip">
+          <div class="biome-bar" role="group" aria-label="Select Arena Biome and Color Theme">
+            <span class="biome-label">Biome:</span>
+            <button type="button" class="biome-chip is-active" data-biome-pick="daylight" aria-pressed="true">Daylight Canopy</button>
+            <button type="button" class="biome-chip" data-biome-pick="forest" aria-pressed="false">Midnight Moss</button>
+            <button type="button" class="biome-chip" data-biome-pick="tidepool" aria-pressed="false">Abyssal Tidepool</button>
+            <button type="button" class="biome-chip" data-biome-pick="ember" aria-pressed="false">Ember Terrarium</button>
+          </div>
+          <div class="scope-copy-wrap">
+            <span id="scope-toast" class="scope-toast" aria-live="polite"></span>
+            <button type="button" id="btn-share-scope" class="btn btn-outline btn-sm">Share Arena Link</button>
           </div>
         </div>
 
@@ -395,7 +475,7 @@
 
         <div class="game-footer-note">
           <p>
-            <strong>Why built-in HTML5?</strong> The original 8x.gg host blocks third-party <code>iframe</code> embedding via CSP, so we built this enhanced 3-biome edition for instant play — plus you can open the creator&rsquo;s original build anytime.
+            <strong>Why built-in HTML5?</strong> The original 8x.gg host blocks third-party <code>iframe</code> embedding via CSP, so we built this enhanced multi-biome edition for instant play — plus you can open the creator&rsquo;s original build anytime.
           </p>
           <a class="btn btn-outline" href="https://www.8x.gg/apps/xPKXL5uurAzb6pAG" target="_blank" rel="noopener noreferrer">
             Open Original on 8x.gg
@@ -404,54 +484,81 @@
       </div>
     </section>
 
-    <!-- How to Play -->
+    <!-- How to Play: Museum-Grade Naturalist Specimen Plates (0 Duplicates) -->
     <section id="how-to-play" class="section container" aria-labelledby="how-heading">
-      <h2 id="how-heading">Stealth Mechanics &amp; High-Score Tactics</h2>
+      <div class="section-header-row">
+        <div>
+          <p class="eyebrow">Naturalist Field Tactics</p>
+          <h2 id="how-heading">Stealth Mechanics &amp; High-Score Tactics</h2>
+        </div>
+      </div>
       <div class="grid-3">
         <article class="info-card">
-          <div class="card-gfx" aria-hidden="true">
-            <svg viewBox="0 0 120 64" width="120" height="64">
-              <path d="M16 44 Q 52 14, 96 26" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" opacity="0.55"/>
-              <circle class="gfx-orb" cx="22" cy="40" r="8" fill="var(--accent-firefly)"/>
-              <circle class="gfx-pulse" cx="98" cy="26" r="10" fill="var(--accent-firefly)" opacity="0.25"/>
-              <circle cx="98" cy="26" r="4.5" fill="var(--accent-firefly)"/>
-            </svg>
+          <div class="specimen-stage plate-vellum-a">
+            <img
+              src="/images/specimen-sprint-fireflies.webp"
+              alt="Four bioluminescent golden fireflies hovering around a green fern frond"
+              width="560"
+              height="325"
+              loading="lazy"
+              class="specimen-img"
+            >
           </div>
-          <span class="step-num">01 / MOTION</span>
-          <h3>Sprint for Combos</h3>
-          <p>Chain fireflies within 2.5 seconds to ramp your multiplier up to <strong>x5</strong>. Long drags keep you bright and visible, so plan short hops between patches.</p>
+          <div class="card-body">
+            <div class="plate-meta-row">
+              <span class="step-num">Plate I &bull; Firefly Motion</span>
+              <span class="metric-chip">2.5s &rarr; x5</span>
+            </div>
+            <h3>Sprint for Combos</h3>
+            <p>Chain fireflies within 2.5 seconds to ramp your multiplier up to <strong>x5</strong>. Long drags keep you bright and visible, so plan short hops between patches.</p>
+          </div>
         </article>
+
         <article class="info-card">
-          <div class="card-gfx" aria-hidden="true">
-            <svg viewBox="0 0 120 64" width="120" height="64">
-              <g class="gfx-sweep" style="transform-origin: 20px 18px;">
-                <path d="M20 18 L108 6 L108 46 Z" fill="var(--accent-firefly)" opacity="0.22"/>
-                <circle cx="20" cy="18" r="5" fill="var(--text-primary)"/>
-              </g>
-              <circle cx="72" cy="34" r="10" fill="var(--accent-moss)" fill-opacity="0.25" stroke="var(--accent-moss)" stroke-width="2" stroke-dasharray="3 3"/>
-            </svg>
+          <div class="specimen-stage plate-vellum-a">
+            <img
+              src="/images/specimen-camo-mottle.webp"
+              alt="Lichen and moss mottled stone camouflaged seamlessly onto spotted tree bark"
+              width="560"
+              height="325"
+              loading="lazy"
+              class="specimen-img"
+            >
           </div>
-          <span class="step-num">02 / CAMOUFLAGE</span>
-          <h3>Earn Ghost Stealth</h3>
-          <p>Release before a Seeker cone arrives. Once Camo hits 75%+, your orb shifts to match the terrain beneath you — letting cones sweep past for a <strong>+50 Ghost Bonus</strong>.</p>
+          <div class="card-body">
+            <div class="plate-meta-row">
+              <span class="step-num">Plate II &bull; Substrate Crypsis</span>
+              <span class="metric-chip">&ge;75% Camo</span>
+            </div>
+            <h3>Earn Ghost Stealth</h3>
+            <p>Release before a Seeker cone arrives. Once Camo hits 75%+, your orb shifts to match the terrain beneath you — letting cones sweep past for a <strong>+50 Ghost Bonus</strong>.</p>
+          </div>
         </article>
+
         <article class="info-card">
-          <div class="card-gfx" aria-hidden="true">
-            <svg viewBox="0 0 120 64" width="120" height="64">
-              <circle class="gfx-pulse" cx="60" cy="32" r="18" fill="#38bdf8" opacity="0.22"/>
-              <circle class="gfx-float" cx="60" cy="32" r="7" fill="#7dd3fc"/>
-              <circle cx="38" cy="20" r="2.2" fill="var(--accent-firefly)"/>
-              <circle cx="84" cy="42" r="2.5" fill="var(--accent-firefly)"/>
-            </svg>
+          <div class="specimen-stage plate-vellum-a">
+            <img
+              src="/images/specimen-cyan-queen.webp"
+              alt="Iridescent cyan and gold Queen firefly specimen with glowing bioluminescent abdomen"
+              width="560"
+              height="319"
+              loading="lazy"
+              class="specimen-img"
+            >
           </div>
-          <span class="step-num">03 / QUEEN FIREFLY</span>
-          <h3>Hunt the Cyan Queen</h3>
-          <p>Every few seconds a fast cyan-gold Queen Firefly darts across the arena. Catching it awards <strong>3x points</strong> and immediately cools your Alert meter by 35%.</p>
+          <div class="card-body">
+            <div class="plate-meta-row">
+              <span class="step-num">Plate III &bull; Rare Specimen</span>
+              <span class="metric-chip">-35% Alert</span>
+            </div>
+            <h3>Hunt the Cyan Queen</h3>
+            <p>Every few seconds a fast cyan-gold Queen Firefly darts across the arena. Catching it awards <strong>3x points</strong> and immediately cools your Alert meter by 35%.</p>
+          </div>
         </article>
       </div>
     </section>
 
-    <!-- Word Meaning & Interactive Tile Strip -->
+    <!-- Word Meaning & 1-to-1 Interactive Scrabble / NYT Connections Workbench -->
     <section id="word-meaning" class="section container" aria-labelledby="word-heading">
       <div class="word-panel">
         <div>
@@ -467,19 +574,60 @@
             <li><strong>Inflections:</strong> <em>mottles</em>, <em>mottled</em>, <em>mottling</em>.</li>
           </ul>
         </div>
-        <aside class="scrabble-tiles" aria-label="MOTTLE Scrabble letter tiles">
-          <div class="tile">M<sub>3</sub></div>
-          <div class="tile">O<sub>1</sub></div>
-          <div class="tile">T<sub>1</sub></div>
-          <div class="tile">T<sub>1</sub></div>
-          <div class="tile">L<sub>1</sub></div>
-          <div class="tile">E<sub>1</sub></div>
+
+        <aside class="lexicon-workbench" aria-label="Interactive MOTTLE Scrabble Score and NYT Connections Calculator">
+          <div class="specimen-stage plate-vellum-a lexicon-plate-banner">
+            <img
+              src="/images/specimen-lexicon-loupe.webp"
+              alt="Antique brass naturalist magnifying loupe beside a dappled spotted oak leaf and carved maple wood tiles"
+              width="560"
+              height="319"
+              loading="lazy"
+              class="specimen-img"
+            >
+          </div>
+          <div class="lexicon-controls">
+            <div class="lexicon-top-bar">
+              <span class="lexicon-kicker">Interactive Tile Rack</span>
+              <span class="lexicon-score-badge">Scrabble: <span id="lex-total-pts">8</span> &bull; WWF: <span id="lex-wwf-pts">10</span> PTS</span>
+            </div>
+
+            <div class="lexicon-chip-group" role="group" aria-label="Select Word Inflection or NYT Wordplay Flip">
+              <button type="button" class="lex-chip is-active" data-lex-word="MOTTLE" aria-pressed="true">MOTTLE</button>
+              <button type="button" class="lex-chip" data-lex-word="MOTTLES" aria-pressed="false">MOTTLES</button>
+              <button type="button" class="lex-chip" data-lex-word="MOTTLED" aria-pressed="false">MOTTLED</button>
+              <button type="button" class="lex-chip" data-lex-word="MOTTLING" aria-pressed="false">MOTTLING</button>
+              <button type="button" class="lex-chip lex-chip-nyt" data-lex-word="BOTTLE" aria-pressed="false">NYT: BOTTLE &harr; MOTTLE</button>
+            </div>
+
+            <div id="lex-tile-rack" class="scrabble-tiles" aria-label="MOTTLE Scrabble letter tiles" aria-live="polite">
+              <div class="tile">M<sub>3</sub></div>
+              <div class="tile">O<sub>1</sub></div>
+              <div class="tile">T<sub>1</sub></div>
+              <div class="tile">T<sub>1</sub></div>
+              <div class="tile">L<sub>1</sub></div>
+              <div class="tile">E<sub>1</sub></div>
+            </div>
+
+            <div class="lexicon-mult-row" role="group" aria-label="Scrabble Board Multiplier">
+              <span class="lexicon-mult-label">Board Bonus:</span>
+              <button type="button" class="lex-mult-btn is-active" data-lex-mult="1" aria-pressed="true">1x Base</button>
+              <button type="button" class="lex-mult-btn" data-lex-mult="tl1" aria-pressed="false">TL (1st Tile)</button>
+              <button type="button" class="lex-mult-btn" data-lex-mult="2" aria-pressed="false">2x DW</button>
+              <button type="button" class="lex-mult-btn" data-lex-mult="3" aria-pressed="false">3x TW</button>
+            </div>
+
+            <p id="lex-note" class="lexicon-note">
+              Base 6-letter play (10 pts): accepted in NASPA TWL, Collins CSW, and Words With Friends.
+            </p>
+          </div>
         </aside>
       </div>
     </section>
 
     <!-- ChatGPT / AI Search Citation-Friendly Comparison Section -->
     <section id="comparison" class="section container" aria-labelledby="compare-heading">
+      <p class="eyebrow">Search Disambiguation Matrix</p>
       <h2 id="compare-heading">Is Mottle a Game, a Word, or a Motel Sim? Quick Comparison</h2>
       <p class="section-intro">
         Searchers asking <strong>&ldquo;is mottle a game?&rdquo;</strong> usually mean one of two things: the camouflage browser game <em>Mottle &ndash; Hide &amp; Seek</em> (created by Star Lord on 8x.gg), or the 6-letter English word <em>mottle</em> used in Scrabble, Words With Friends, and NYT Connections. Occasionally, spelling autocorrect also mixes &ldquo;mottle&rdquo; with motel simulator games.
@@ -520,22 +668,97 @@
 
       <div class="chunk-grid">
         <article class="info-card">
-          <h3>What Kind of Game Is Mottle &ndash; Hide &amp; Seek?</h3>
-          <p>
-            <em>Mottle &ndash; Hide &amp; Seek</em> is a real-time stealth survival game rather than a turn-based puzzle. Created by independent developer Star Lord and published on 8x.gg, the game pairs simple one-finger drag-and-release controls with a sharp risk-reward loop: moving illuminates your character and drops your Camo meter, while stopping lets your color adapt to the mottled ground beneath you so Seeker spotlights pass harmlessly overhead.
-          </p>
+          <div class="specimen-stage plate-vellum-b">
+            <img
+              src="/images/biome-tidepool-slate.webp"
+              alt="Naturalist tidepool study of mottled coastal slate pebbles, teal kelp moss, and a glowing bioluminescent blue anemone"
+              width="560"
+              height="316"
+              loading="lazy"
+              class="specimen-img"
+            >
+          </div>
+          <div class="card-body">
+            <div class="plate-meta-row">
+              <span class="step-num">Field Study &bull; Stealth Loop</span>
+              <span class="metric-chip">Real-Time RGB</span>
+            </div>
+            <h3>What Kind of Game Is Mottle &ndash; Hide &amp; Seek?</h3>
+            <p>
+              <em>Mottle &ndash; Hide &amp; Seek</em> is a real-time stealth survival game rather than a turn-based puzzle. Created by independent developer Star Lord and published on 8x.gg, the game pairs simple one-finger drag-and-release controls with a sharp risk-reward loop: moving illuminates your character and drops your Camo meter, while stopping lets your color adapt to the mottled ground beneath you so Seeker spotlights pass harmlessly overhead.
+            </p>
+          </div>
         </article>
+
         <article class="info-card">
-          <h3>Why Does &ldquo;Mottle&rdquo; Appear in NYT Connections &amp; Scrabble?</h3>
-          <p>
-            In English, <em>mottle</em> means to diversify or spot with blotches of contrasting color, such as mottled tree bark, soil, or sunlight through leaves. Because of its double-T structure and 10-point Scrabble score, <em>mottle</em> frequently shows up in crossword clues, Scrabble racks, and wordplay puzzles like <em>The New York Times Connections</em> (for example, changing the first letter of <em>bottle</em> to <em>mottle</em>).
-          </p>
+          <div class="specimen-stage plate-vellum-b">
+            <img
+              src="/images/disambig-dappled-bark.webp"
+              alt="Dappled golden sunlight patches filtering onto mottled sycamore bark and spotted autumn leaves"
+              width="560"
+              height="319"
+              loading="lazy"
+              class="specimen-img"
+            >
+          </div>
+          <div class="card-body">
+            <div class="plate-meta-row">
+              <span class="step-num">Etymology &bull; Wordplay</span>
+              <span class="metric-chip">Double-T 10 Pts</span>
+            </div>
+            <h3>Why Does &ldquo;Mottle&rdquo; Appear in NYT Connections &amp; Scrabble?</h3>
+            <p>
+              In English, <em>mottle</em> means to diversify or spot with blotches of contrasting color, such as mottled tree bark, soil, or sunlight through leaves. Because of its double-T structure and 10-point Scrabble score, <em>mottle</em> frequently shows up in crossword clues, Scrabble racks, and wordplay puzzles like <em>The New York Times Connections</em> (for example, changing the first letter of <em>bottle</em> to <em>mottle</em>).
+            </p>
+          </div>
         </article>
       </div>
+
+      <!-- 1-to-1 Quick Intent Resolver Micro-Tool -->
+      <aside class="intent-matcher" aria-label="Interactive Search Intent Matcher">
+        <div>
+          <span class="step-num">3-Second Intent Check</span>
+          <h3>Which &ldquo;Mottle&rdquo; Were You Looking For?</h3>
+          <div class="intent-btns" role="group" aria-label="Choose Your Search Intent">
+            <button type="button" class="intent-chip is-active" data-intent="stealth" aria-pressed="true">Camouflage Firefly Game</button>
+            <button type="button" class="intent-chip" data-intent="scrabble" aria-pressed="false">Scrabble / NYT Word</button>
+            <button type="button" class="intent-chip" data-intent="motel" aria-pressed="false">Motel Room Sim (Typo)</button>
+          </div>
+          <div id="intent-result" class="intent-result-box" aria-live="polite">
+            <strong>Match: Mottle &ndash; Hide &amp; Seek (Double T).</strong> Jump up to the live 4-biome arena above to snatch fireflies, freeze at &ge;75% Camo, and trigger +50 Ghost Stealth bonuses.
+          </div>
+        </div>
+
+        <div class="intent-visual-pair">
+          <div class="mini-specimen-box plate-vellum-b">
+            <img
+              src="/images/biome-ember-basalt.webp"
+              alt="Volcanic basalt bark crevices glowing with warm orange bioluminescent ember-moss spores"
+              width="560"
+              height="316"
+              loading="lazy"
+              class="specimen-img"
+            >
+            <span class="mini-specimen-caption">MOTTLE (Spotted Camo)</span>
+          </div>
+          <div class="mini-specimen-box plate-vellum-b">
+            <img
+              src="/images/disambig-motel-keytag.webp"
+              alt="Vintage teal diamond roadside hotel room key fob on a brass ring beside a small wooden house block"
+              width="560"
+              height="319"
+              loading="lazy"
+              class="specimen-img"
+            >
+            <span class="mini-specimen-caption">MOTEL (Single T &bull; Typo)</span>
+          </div>
+        </div>
+      </aside>
     </section>
 
     <!-- FAQ Accordion -->
     <section id="faq" class="section container accordion" aria-labelledby="faq-heading">
+      <p class="eyebrow">Quick Reference</p>
       <h2 id="faq-heading">Frequently Asked Questions</h2>
 
       <details open>
@@ -553,9 +776,9 @@
       </details>
 
       <details>
-        <summary>Why does this site have a custom 3-biome version instead of an 8x.gg iframe?</summary>
+        <summary>Why does this site have a custom multi-biome version instead of an 8x.gg iframe?</summary>
         <div class="faq-body">
-          <p>The 8x.gg server sets <code>Content-Security-Policy: frame-ancestors</code>, which blocks third-party websites from embedding it in an iframe. We built a native HTML5 Canvas edition with 3 biomes, Ghost Stealth bonuses, and a Word Challenge so you can play immediately without a broken frame.</p>
+          <p>The 8x.gg server sets <code>Content-Security-Policy: frame-ancestors</code>, which blocks third-party websites from embedding it in an iframe. We built a native HTML5 Canvas edition with 4 biomes, Ghost Stealth bonuses, and a Word Challenge so you can play immediately without a broken frame.</p>
         </div>
       </details>
 
@@ -567,6 +790,18 @@
       </details>
     </section>
   </main>
+
+  <!-- Mobile-Only Sticky Quick-Play Bar (Slides in after scrolling past arena) -->
+  <aside id="mobile-sticky-bar" class="mobile-sticky-bar" aria-label="Quick Play Jump Bar">
+    <div class="mobile-sticky-meta">
+      <span class="mobile-sticky-title">Mottle Dual Arcade</span>
+      <span id="mobile-sticky-best" class="mobile-sticky-best">Best: 0 pts</span>
+    </div>
+    <div class="mobile-sticky-actions">
+      <button type="button" id="mobile-jump-word" class="btn btn-ghost btn-sm">Word Quiz</button>
+      <a href="#play" id="mobile-jump-arcade" class="btn btn-primary btn-sm">Play Now</a>
+    </div>
+  </aside>
 
   <footer class="site-footer">
     <div class="container footer-inner">

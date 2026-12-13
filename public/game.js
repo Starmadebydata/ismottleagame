@@ -1,17 +1,45 @@
 (() => {
   "use strict";
 
-  // --- Tabs (Hide & Seek vs Word Challenge) ---
+  // --- Tabs (Hide & Seek vs Word Challenge) + URL Scope Sync ---
   const tabArcade = document.getElementById("tab-arcade");
   const tabWord = document.getElementById("tab-word");
   const panelArcade = document.getElementById("panel-arcade");
   const panelWord = document.getElementById("panel-word");
   const arcadeControls = document.getElementById("arcade-controls");
   const jumpWordBtn = document.getElementById("jump-word-mode");
+  const mobileJumpWordBtn = document.getElementById("mobile-jump-word");
+  const mobileJumpArcadeBtn = document.getElementById("mobile-jump-arcade");
+  const btnShareScope = document.getElementById("btn-share-scope");
+  const scopeToast = document.getElementById("scope-toast");
+
   const tabs = [tabArcade, tabWord];
   const panels = [panelArcade, panelWord];
+  let currentMode = "arcade";
 
-  function selectTab(targetTab, focusTab = false) {
+  function syncUrlScope(pushHistory = false) {
+    try {
+      const url = new URL(window.location.href);
+      if (currentBiome && currentBiome !== "daylight") {
+        url.searchParams.set("biome", currentBiome);
+      } else {
+        url.searchParams.delete("biome");
+      }
+      if (currentMode === "word") {
+        url.searchParams.set("mode", "word");
+      } else {
+        url.searchParams.delete("mode");
+      }
+      if (pushHistory) {
+        window.history.replaceState(null, "", url.toString());
+      }
+    } catch {
+      // Ignore restricted URL environments
+    }
+  }
+
+  function selectTab(targetTab, focusTab = false, updateUrl = true) {
+    currentMode = targetTab === tabWord ? "word" : "arcade";
     tabs.forEach((tab, idx) => {
       const active = tab === targetTab;
       tab.setAttribute("aria-selected", String(active));
@@ -19,6 +47,7 @@
     });
     arcadeControls.hidden = targetTab !== tabArcade;
     if (focusTab) targetTab.focus();
+    if (updateUrl) syncUrlScope(true);
   }
 
   tabs.forEach((tab) => {
@@ -39,49 +68,184 @@
     selectTab(targetTab);
   });
 
-  jumpWordBtn.addEventListener("click", () => {
-    selectTab(tabWord);
-    document.getElementById("play").scrollIntoView({ behavior: "smooth" });
+  if (jumpWordBtn) {
+    jumpWordBtn.addEventListener("click", () => {
+      selectTab(tabWord);
+      document.getElementById("play").scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  if (mobileJumpWordBtn) {
+    mobileJumpWordBtn.addEventListener("click", () => {
+      selectTab(tabWord);
+      document.getElementById("play").scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  if (mobileJumpArcadeBtn) {
+    mobileJumpArcadeBtn.addEventListener("click", () => {
+      selectTab(tabArcade);
+    });
+  }
+
+  // --- Hero Cutaway Pointer Spotlight & 3-State Vector Telemetry HUD ---
+  const heroStage = document.getElementById("hero-cutaway-stage");
+  if (heroStage) {
+    let stageRect = heroStage.getBoundingClientRect();
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(() => {
+        stageRect = heroStage.getBoundingClientRect();
+      }).observe(heroStage);
+    }
+    heroStage.addEventListener("pointermove", (e) => {
+      if (!stageRect.width || !stageRect.height) return;
+      const x = ((e.clientX - stageRect.left) / stageRect.width) * 100;
+      const y = ((e.clientY - stageRect.top) / stageRect.height) * 100;
+      heroStage.style.setProperty("--mx", `${x.toFixed(1)}%`);
+      heroStage.style.setProperty("--my", `${y.toFixed(1)}%`);
+    });
+  }
+
+  const HERO_HUD_STATES = {
+    ghost: {
+      camoPct: 94,
+      camoText: "94%",
+      camoColor: "#34d399",
+      alertPct: 8,
+      alertText: "08%",
+      alertColor: "#f5c451",
+      outcome: "+50 Ghost Stealth Armed",
+      svgLabel: "CAMO 94% • GHOST HIDDEN",
+      coneStroke: "#f5c451",
+      ringStroke: "#34d399",
+      labelFill: "#a7f3d0"
+    },
+    sprint: {
+      camoPct: 28,
+      camoText: "28%",
+      camoColor: "#f59e0b",
+      alertPct: 66,
+      alertText: "66%",
+      alertColor: "#f87171",
+      outcome: "Combo x4 (+400 / Firefly)",
+      svgLabel: "CAMO 28% • SPRINTING x4",
+      coneStroke: "#f87171",
+      ringStroke: "#f59e0b",
+      labelFill: "#fde68a"
+    },
+    queen: {
+      camoPct: 84,
+      camoText: "84%",
+      camoColor: "#38bdf8",
+      alertPct: 14,
+      alertText: "14%",
+      alertColor: "#38bdf8",
+      outcome: "Queen 3x • -35% Alert Vent",
+      svgLabel: "QUEEN CAUGHT • -35% ALERT",
+      coneStroke: "#38bdf8",
+      ringStroke: "#38bdf8",
+      labelFill: "#bae6fd"
+    }
+  };
+
+  const heroHudBtns = document.querySelectorAll("[data-hero-hud]");
+  heroHudBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.heroHud;
+      const st = HERO_HUD_STATES[key];
+      if (!st) return;
+      heroHudBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      const camoReadout = document.getElementById("hero-camo-readout");
+      const camoFill = document.getElementById("hero-camo-fill");
+      const alertReadout = document.getElementById("hero-alert-readout");
+      const alertFill = document.getElementById("hero-alert-fill");
+      const outcomeReadout = document.getElementById("hero-outcome-readout");
+      const svgLabel = document.getElementById("hero-svg-label");
+      const svgCone = document.getElementById("hero-svg-cone");
+      const svgRing = document.getElementById("hero-svg-ring");
+      const svgDot = document.getElementById("hero-svg-dot");
+      const svgLeader = document.getElementById("hero-svg-leader");
+      const svgPill = document.getElementById("hero-svg-pill");
+
+      if (camoReadout) camoReadout.textContent = st.camoText;
+      if (camoFill) {
+        camoFill.style.width = `${st.camoPct}%`;
+        camoFill.style.background = st.camoColor;
+      }
+      if (alertReadout) alertReadout.textContent = st.alertText;
+      if (alertFill) {
+        alertFill.style.width = `${st.alertPct}%`;
+        alertFill.style.background = st.alertColor;
+      }
+      if (outcomeReadout) outcomeReadout.textContent = st.outcome;
+      if (svgLabel) {
+        svgLabel.textContent = st.svgLabel;
+        svgLabel.setAttribute("fill", st.labelFill);
+      }
+      if (svgCone) svgCone.setAttribute("stroke", st.coneStroke);
+      if (svgRing) svgRing.setAttribute("stroke", st.ringStroke);
+      if (svgDot) svgDot.setAttribute("fill", st.ringStroke);
+      if (svgLeader) svgLeader.setAttribute("stroke", st.ringStroke);
+      if (svgPill) svgPill.setAttribute("stroke", st.ringStroke);
+    });
   });
 
   // --- Biome & Theme Switcher ---
   const THEME_KEY = "mottle_theme_v1";
   const BIOMES = {
     daylight: {
-      base: "#243b2c",
-      patches: ["#2c4a36", "#375a40", "#436647", "#2e483c", "#4d6b43", "#365445", "#263e30"],
-      speckle: "rgba(251, 191, 36, 0.14)",
+      base: "#22392a",
+      patches: ["#2a4734", "#35583e", "#426646", "#2c463a", "#4e6d43", "#365344", "#253d2f"],
+      vein: "rgba(187, 247, 208, 0.09)",
+      speckle: "rgba(251, 191, 36, 0.16)",
       accent: "#fbbf24",
-      stroke: "rgba(110, 231, 183, 0.65)"
+      stroke: "rgba(110, 231, 183, 0.68)"
     },
     forest: {
-      base: "#11221a",
-      patches: ["#132a20", "#1b3a2b", "#234936", "#192b33", "#263b2a", "#2e3f27", "#16231c"],
-      speckle: "rgba(52, 211, 153, 0.09)",
+      base: "#0e1d16",
+      patches: ["#12281e", "#1a3829", "#224735", "#172a31", "#253a29", "#2d3e26", "#14211a"],
+      vein: "rgba(52, 211, 153, 0.08)",
+      speckle: "rgba(52, 211, 153, 0.12)",
       accent: "#f5c451",
-      stroke: "rgba(52, 211, 153, 0.55)"
+      stroke: "rgba(52, 211, 153, 0.6)"
     },
     tidepool: {
-      base: "#091826",
-      patches: ["#0d2236", "#113048", "#153d56", "#0e333f", "#184654", "#1b344d", "#0b1c2c"],
-      speckle: "rgba(56, 189, 248, 0.11)",
+      base: "#081623",
+      patches: ["#0c2134", "#112f47", "#153d56", "#0e333f", "#184654", "#1b344d", "#0b1c2c"],
+      vein: "rgba(125, 211, 252, 0.09)",
+      speckle: "rgba(56, 189, 248, 0.14)",
       accent: "#38bdf8",
-      stroke: "rgba(45, 212, 191, 0.55)"
+      stroke: "rgba(45, 212, 191, 0.6)"
     },
     ember: {
-      base: "#1a0d0b",
-      patches: ["#291410", "#381b14", "#472218", "#2d1a1e", "#3d2218", "#4d2b1a", "#20100d"],
-      speckle: "rgba(251, 146, 60, 0.11)",
+      base: "#180c0a",
+      patches: ["#27130f", "#361a13", "#462117", "#2c191d", "#3c2117", "#4d2b1a", "#1f0f0c"],
+      vein: "rgba(251, 146, 60, 0.09)",
+      speckle: "rgba(251, 146, 60, 0.15)",
       accent: "#fb923c",
-      stroke: "rgba(251, 191, 36, 0.55)"
+      stroke: "rgba(251, 191, 36, 0.6)"
     }
   };
 
+  const params = new URLSearchParams(window.location.search);
+  const queryBiome = params.get("biome");
+  const queryMode = params.get("mode");
   const savedTheme = localStorage.getItem(THEME_KEY);
-  let currentBiome = savedTheme && BIOMES[savedTheme] ? savedTheme : "daylight";
+
+  let currentBiome =
+    queryBiome && BIOMES[queryBiome]
+      ? queryBiome
+      : savedTheme && BIOMES[savedTheme]
+        ? savedTheme
+        : "daylight";
+
   const biomeBtns = document.querySelectorAll("[data-biome-pick]");
 
-  function applyTheme(name, regen = true) {
+  function applyTheme(name, regen = true, updateUrl = false) {
     if (!BIOMES[name]) return;
     currentBiome = name;
     document.body.dataset.biome = name;
@@ -92,9 +256,26 @@
       b.setAttribute("aria-pressed", String(active));
     });
     if (regen) generateTerrain();
+    if (updateUrl) syncUrlScope(true);
   }
 
-  // --- Hide & Seek Canvas Engine ---
+  if (btnShareScope) {
+    btnShareScope.addEventListener("click", async () => {
+      syncUrlScope(true);
+      const shareUrl = window.location.href;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        if (scopeToast) scopeToast.textContent = "Copied arena link!";
+      } catch {
+        if (scopeToast) scopeToast.textContent = "URL updated in address bar";
+      }
+      window.setTimeout(() => {
+        if (scopeToast) scopeToast.textContent = "";
+      }, 2400);
+    });
+  }
+
+  // --- Hide & Seek Canvas Engine (Enriched Naturalist Mottled Substrate) ---
   const canvas = document.getElementById("mottle-canvas");
   const ctx = canvas.getContext("2d");
   const overlay = document.getElementById("arena-overlay");
@@ -115,6 +296,7 @@
   const hudCamoBar = document.getElementById("hud-camo-bar");
   const hudAlertText = document.getElementById("hud-alert-text");
   const hudAlertBar = document.getElementById("hud-alert-bar");
+  const mobileStickyBest = document.getElementById("mobile-sticky-best");
 
   const W = 960;
   const H = 540;
@@ -126,31 +308,74 @@
   const tCtx = terrainCanvas.getContext("2d");
   let terrainPixels = null;
 
+  function drawOrganicLichenPatch(c, cx, cy, rx, ry, rot, fill) {
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(rot);
+    c.beginPath();
+    const lobes = 9;
+    for (let k = 0; k <= lobes; k++) {
+      const a = (k / lobes) * Math.PI * 2;
+      const wobble = 0.78 + 0.28 * Math.sin(k * 2.7 + cx * 0.05);
+      const px = Math.cos(a) * rx * wobble;
+      const py = Math.sin(a) * ry * wobble;
+      if (k === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+    c.restore();
+  }
+
   function generateTerrain() {
     const b = BIOMES[currentBiome];
     tCtx.fillStyle = b.base;
     tCtx.fillRect(0, 0, W, H);
 
-    for (let i = 0; i < 165; i++) {
+    // Organic lobed lichen / pebble / basalt patches
+    for (let i = 0; i < 155; i++) {
       const x = Math.random() * W;
       const y = Math.random() * H;
-      const rx = 28 + Math.random() * 88;
-      const ry = 22 + Math.random() * 68;
-      tCtx.save();
-      tCtx.translate(x, y);
-      tCtx.rotate(Math.random() * Math.PI);
+      const rx = 26 + Math.random() * 82;
+      const ry = 20 + Math.random() * 64;
+      tCtx.globalAlpha = 0.44 + Math.random() * 0.34;
+      drawOrganicLichenPatch(
+        tCtx,
+        x,
+        y,
+        rx,
+        ry,
+        Math.random() * Math.PI,
+        b.patches[i % b.patches.length]
+      );
+    }
+    tCtx.globalAlpha = 1;
+
+    // Subtle botanical / mineral contour veins
+    tCtx.strokeStyle = b.vein;
+    tCtx.lineWidth = 1.25;
+    for (let v = 0; v < 36; v++) {
+      const sx = Math.random() * W;
+      const sy = Math.random() * H;
+      const ang = Math.random() * Math.PI * 2;
+      const len = 28 + Math.random() * 55;
       tCtx.beginPath();
-      tCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-      tCtx.fillStyle = b.patches[i % b.patches.length];
-      tCtx.globalAlpha = 0.45 + Math.random() * 0.35;
-      tCtx.fill();
-      tCtx.restore();
+      tCtx.moveTo(sx, sy);
+      tCtx.quadraticCurveTo(
+        sx + Math.cos(ang + 0.4) * (len * 0.55),
+        sy + Math.sin(ang + 0.4) * (len * 0.55),
+        sx + Math.cos(ang) * len,
+        sy + Math.sin(ang) * len
+      );
+      tCtx.stroke();
     }
 
-    for (let i = 0; i < 240; i++) {
+    // Dappled bioluminescent spore & dark mineral speckles
+    for (let i = 0; i < 280; i++) {
       tCtx.beginPath();
-      tCtx.arc(Math.random() * W, Math.random() * H, 1 + Math.random() * 2.5, 0, Math.PI * 2);
-      tCtx.fillStyle = i % 2 === 0 ? b.speckle : "rgba(0, 0, 0, 0.18)";
+      tCtx.arc(Math.random() * W, Math.random() * H, 1 + Math.random() * 2.6, 0, Math.PI * 2);
+      tCtx.fillStyle = i % 2 === 0 ? b.speckle : "rgba(0, 0, 0, 0.2)";
       tCtx.fill();
     }
 
@@ -158,9 +383,12 @@
   }
 
   biomeBtns.forEach((btn) => {
-    btn.addEventListener("click", () => applyTheme(btn.dataset.biomePick, true));
+    btn.addEventListener("click", () => applyTheme(btn.dataset.biomePick, true, true));
   });
-  applyTheme(currentBiome, false);
+  applyTheme(currentBiome, false, false);
+  if (queryMode === "word") {
+    selectTab(tabWord, false, false);
+  }
 
   function sampleTerrainRGB(x, y) {
     if (!terrainPixels) return [24, 52, 38];
@@ -205,6 +433,16 @@
   let ghostCount = 0;
   let best = Number(localStorage.getItem(BEST_KEY) || 0);
   let lastTime = 0;
+
+  function broadcastBestScore() {
+    window.dispatchEvent(new CustomEvent("mottle:bestscore", { detail: { best } }));
+  }
+
+  window.addEventListener("mottle:bestscore", (e) => {
+    if (mobileStickyBest && e.detail) {
+      mobileStickyBest.textContent = `Best: ${Number(e.detail.best || 0).toLocaleString()} pts`;
+    }
+  });
 
   const player = {
     x: W / 2,
@@ -322,6 +560,7 @@
     if (score > best) {
       best = score;
       localStorage.setItem(BEST_KEY, String(best));
+      broadcastBestScore();
     }
     playTone(170, 0.35, "sawtooth", 0.08);
     overlayTitle.textContent = "Spotted!";
@@ -430,6 +669,7 @@
         if (score > best) {
           best = score;
           localStorage.setItem(BEST_KEY, String(best));
+          broadcastBestScore();
         }
         addPopup(f.x, f.y - 10, combo > 1 ? `+${pts} x${combo}!` : `+${pts}`, BIOMES[currentBiome].accent);
         combo = Math.min(5, combo + 1);
@@ -466,6 +706,7 @@
         if (score > best) {
           best = score;
           localStorage.setItem(BEST_KEY, String(best));
+          broadcastBestScore();
         }
         addPopup(queen.x, queen.y - 12, `QUEEN +${qPts}!`, "#38bdf8");
         burstParticles(queen.x, queen.y, "#38bdf8", 18);
@@ -549,10 +790,10 @@
 
       const grad = ctx.createRadialGradient(s.x, s.y, 8, s.x, s.y, s.coneRange);
       if (s.spotting) {
-        grad.addColorStop(0, "rgba(248, 113, 113, 0.55)");
+        grad.addColorStop(0, "rgba(248, 113, 113, 0.58)");
         grad.addColorStop(1, "rgba(248, 113, 113, 0.05)");
       } else {
-        grad.addColorStop(0, "rgba(245, 196, 81, 0.28)");
+        grad.addColorStop(0, "rgba(245, 196, 81, 0.3)");
         grad.addColorStop(1, "rgba(245, 196, 81, 0.02)");
       }
       ctx.fillStyle = grad;
@@ -618,7 +859,7 @@
     ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
     ctx.fillStyle = `rgb(${pr}, ${pg}, ${pb})`;
     ctx.fill();
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.strokeStyle = player.camo >= 75 ? b.stroke : b.accent;
     ctx.stroke();
     ctx.restore();
@@ -636,7 +877,7 @@
     for (const pop of popups) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, pop.life);
-      ctx.font = "bold 14px system-ui, sans-serif";
+      ctx.font = '700 14px "JetBrains Mono Variable", monospace';
       ctx.textAlign = "center";
       ctx.fillStyle = pop.color;
       ctx.fillText(pop.text, pop.x, pop.y);
@@ -683,7 +924,9 @@
     pointer.y = pt.y;
   });
 
-  const endPointer = () => { pointer.active = false; };
+  const endPointer = () => {
+    pointer.active = false;
+  };
   canvas.addEventListener("pointerup", endPointer);
   canvas.addEventListener("pointercancel", endPointer);
 
@@ -698,18 +941,21 @@
     keys.add(e.code);
   });
 
-  window.addEventListener("keyup", (e) => { keys.delete(e.code); });
+  window.addEventListener("keyup", (e) => {
+    keys.delete(e.code);
+  });
 
   generateTerrain();
   spawnWave(1);
   updateHUD();
+  broadcastBestScore();
   requestAnimationFrame(loop);
 
-  // --- Mottle Word Challenge ---
+  // --- Panel 2: Mottle Word Challenge ---
   const WORD_DECK = [
     { word: "MOTTLE", valid: true, clue: "Featured in NYT Connections (bottle -> mottle). Worth 10 Scrabble pts!" },
     { word: "DAPPLE", valid: true, clue: "Synonym of mottle: to mark with spots or rounded patches of light." },
-    { word: "BLOTCH", valid: true, clue: "A large irregular patch or stain of color (16 Scrabble pts)." },
+    { word: "BLOTCH", valid: true, clue: "A large irregular patch or stain of color (13 Scrabble pts)." },
     { word: "MOTTLY", valid: false, clue: "Bluff! The real adjective is MOTTLED or MOTLEY (one T, E before Y)." },
     { word: "SPECKS", valid: true, clue: "Tiny spots or particles (14 Scrabble pts)." },
     { word: "CAMOED", valid: false, clue: "Bluff! Informal slang — 'CAMOED' is not accepted in standard Scrabble dictionaries." },
@@ -717,7 +963,10 @@
     { word: "BOTTLE", valid: true, clue: "Baby gear wordplay pair with MOTTLE in NYT Connections (8 Scrabble pts)." }
   ];
 
-  const LETTER_PTS = { A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10 };
+  const LETTER_PTS = {
+    A: 1, B: 3, C: 3, D: 2, E: 1, F: 4, G: 2, H: 4, I: 1, J: 8, K: 5, L: 1, M: 3,
+    N: 1, O: 1, P: 3, Q: 10, R: 1, S: 1, T: 1, U: 1, V: 4, W: 4, X: 8, Y: 4, Z: 10
+  };
   const wgTiles = document.getElementById("wg-tiles");
   const wgClue = document.getElementById("wg-clue");
   const wgFeedback = document.getElementById("wg-feedback");
@@ -779,4 +1028,134 @@
   });
 
   renderWordCard();
+
+  // --- 1-to-1 Micro-Tool A: #word-meaning Interactive Scrabble Rack & NYT Flip ---
+  const lexRack = document.getElementById("lex-tile-rack");
+  const lexTotalPts = document.getElementById("lex-total-pts");
+  const lexWwfPts = document.getElementById("lex-wwf-pts");
+  const lexNote = document.getElementById("lex-note");
+  const lexWordBtns = document.querySelectorAll("[data-lex-word]");
+  const lexMultBtns = document.querySelectorAll("[data-lex-mult]");
+
+  const WWF_PTS = {
+    A: 1, B: 4, C: 4, D: 2, E: 1, F: 4, G: 3, H: 3, I: 1, J: 10, K: 5, L: 2, M: 4,
+    N: 2, O: 1, P: 4, Q: 10, R: 1, S: 1, T: 1, U: 2, V: 5, W: 4, X: 8, Y: 3, Z: 10
+  };
+
+  const LEX_NOTES = {
+    MOTTLE: "Valid 6-letter noun & verb (8 Scrabble / 10 WWF pts): accepted in NASPA TWL and Collins CSW.",
+    MOTTLES: "7-letter plural/verb hook (+S = 9 Scrabble / 11 WWF pts; +50 bonus if played as a 7-tile Bingo!).",
+    MOTTLED: "7-letter past/adjective inflection (+D = 10 Scrabble / 12 WWF pts): 'dappled & mottled moss.'",
+    MOTTLING: "8-letter gerund/noun extension (11 Scrabble / 15 WWF pts; hooks onto an open board tile).",
+    BOTTLE: "NYT Connections Wordplay Group: change 1st letter of baby gear (B → M) to transform BOTTLE into MOTTLE."
+  };
+
+  let lexWord = "MOTTLE";
+  let lexMult = "1";
+
+  function updateLexiconRack() {
+    if (!lexRack || !lexTotalPts) return;
+    lexRack.innerHTML = "";
+    let total = 0;
+    let totalWwf = 0;
+    [...lexWord].forEach((ch, idx) => {
+      const basePt = LETTER_PTS[ch] || 1;
+      const wwfPt = WWF_PTS[ch] || 1;
+      const effPt = lexMult === "tl1" && idx === 0 ? basePt * 3 : basePt;
+      const effWwf = lexMult === "tl1" && idx === 0 ? wwfPt * 3 : wwfPt;
+      total += effPt;
+      totalWwf += effWwf;
+      const tile = document.createElement("div");
+      const highlight = (lexWord === "BOTTLE" && idx === 0) || (lexMult === "tl1" && idx === 0);
+      tile.className = highlight ? "tile is-bonus" : "tile";
+      tile.innerHTML = `${ch}<sub>${basePt}</sub>`;
+      lexRack.appendChild(tile);
+    });
+    if (lexMult === "2") {
+      total *= 2;
+      totalWwf *= 2;
+    }
+    if (lexMult === "3") {
+      total *= 3;
+      totalWwf *= 3;
+    }
+    lexTotalPts.textContent = String(total);
+    if (lexWwfPts) lexWwfPts.textContent = String(totalWwf);
+    if (lexNote && LEX_NOTES[lexWord]) {
+      lexNote.textContent = LEX_NOTES[lexWord];
+    }
+  }
+
+  lexWordBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextWord = btn.dataset.lexWord;
+      lexWord = nextWord === "BOTTLE" && lexWord === "BOTTLE" ? "MOTTLE" : nextWord;
+      lexWordBtns.forEach((b) => {
+        const active = b.dataset.lexWord === lexWord || (b.dataset.lexWord === "BOTTLE" && lexWord === "BOTTLE");
+        b.classList.toggle("is-active", active && !(b.dataset.lexWord === "MOTTLE" && lexWord === "BOTTLE"));
+        b.setAttribute("aria-pressed", String(b.classList.contains("is-active")));
+      });
+      updateLexiconRack();
+    });
+  });
+
+  lexMultBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      lexMult = btn.dataset.lexMult;
+      lexMultBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      updateLexiconRack();
+    });
+  });
+
+  // --- 1-to-1 Micro-Tool B: #comparison Search Intent Quick-Resolver ---
+  const intentBtns = document.querySelectorAll("[data-intent]");
+  const intentResult = document.getElementById("intent-result");
+  const INTENT_COPY = {
+    stealth:
+      '<strong>Match: Mottle &ndash; Hide &amp; Seek (Double T).</strong> Jump up to the live 4-biome arena above to snatch fireflies, freeze at &ge;75% Camo, and trigger +50 Ghost Stealth bonuses.',
+    scrabble:
+      '<strong>Match: MOTTLE (Valid 10-Pt Scrabble &amp; NYT Connections Word).</strong> Accepted as both a noun and verb in TWL &amp; Collins dictionaries (M=3, O=1, T=1, T=1, L=1, E=1). Test yourself in the Word Challenge tab!',
+    motel:
+      '<strong>Spelling Check: Motel (Single T, E-L) vs. Mottle (Double T, L-E).</strong> Hospitality management sims use "Motel", whereas Mottle refers to spotted camouflage coloring and Star Lord\'s stealth browser game.'
+  };
+
+  intentBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.intent;
+      if (!INTENT_COPY[key] || !intentResult) return;
+      intentBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      intentResult.innerHTML = INTENT_COPY[key];
+    });
+  });
+
+  // --- Mobile-Only Sticky Quick-Play Bar (Visible after scrolling past #play) ---
+  const mobileBar = document.getElementById("mobile-sticky-bar");
+  const playSection = document.getElementById("play");
+  if (mobileBar && playSection) {
+    let playInView = true;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        (entries) => {
+          playInView = entries[0]?.isIntersecting ?? false;
+          mobileBar.classList.toggle("is-visible", window.scrollY > 520 && !playInView);
+        },
+        { threshold: 0.15 }
+      ).observe(playSection);
+    }
+    window.addEventListener(
+      "scroll",
+      () => {
+        mobileBar.classList.toggle("is-visible", window.scrollY > 520 && !playInView);
+      },
+      { passive: true }
+    );
+  }
 })();
