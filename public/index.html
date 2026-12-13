@@ -364,6 +364,7 @@
           <div class="stage-controls-wrap">
             <div class="game-actions" id="arcade-controls">
               <button type="button" id="btn-sound" class="btn btn-ghost" aria-pressed="false">Sound: Off</button>
+              <button type="button" id="btn-fullscreen" class="btn btn-ghost" aria-pressed="false" title="Toggle Fullscreen Arena">Fullscreen</button>
               <button type="button" id="btn-pause" class="btn btn-ghost">Pause</button>
               <button type="button" id="btn-restart" class="btn btn-primary">New Run</button>
             </div>
@@ -389,10 +390,14 @@
         <div id="panel-arcade" role="tabpanel" aria-labelledby="tab-arcade">
           <div class="panel-inner">
             <h2 id="play-heading" class="visually-hidden">Mottle Hide and Seek Arcade</h2>
-            <div class="hud" aria-live="polite">
+            <div class="hud hud-v2" aria-live="polite">
               <div class="hud-stat">
                 <span class="hud-label">Round</span>
                 <strong id="hud-round" class="hud-val">1</strong>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">Lives</span>
+                <strong id="hud-lives" class="hud-val hud-hearts" aria-label="3 Dew Hearts">&#9829;&#9829;&#9829;</strong>
               </div>
               <div class="hud-stat">
                 <span class="hud-label">Score</span>
@@ -426,47 +431,84 @@
               </div>
             </div>
 
-            <div class="arena-wrap">
-              <canvas id="mottle-canvas" width="960" height="540" tabindex="0" aria-label="Mottle Hide and Seek game arena. Drag with mouse or touch, or use arrow keys or WASD to move."></canvas>
+            <div id="arena-wrap" class="arena-wrap">
+              <canvas id="mottle-canvas" width="960" height="540" tabindex="0" aria-label="Mottle Hide and Seek game arena. Drag with mouse or touch, or use arrow keys or WASD to move. Press Space or tap Dash to Shadow Hop."></canvas>
+
+              <!-- Tactile In-Arena Dash Button & Biome Field Legend -->
+              <div class="arena-hud-floats">
+                <div id="arena-perk-pill" class="arena-perk-pill" aria-live="polite">
+                  Cover Patches: 1.6x Camo &bull; Avoid Twig Ripples
+                </div>
+                <button type="button" id="btn-dash" class="arena-dash-btn" aria-label="Shadow Hop Dash (Space or Shift)">
+                  <span class="dash-key">SPACE</span>
+                  <span id="dash-label">Hop Ready</span>
+                </button>
+              </div>
 
               <div id="arena-overlay" class="arena-overlay">
                 <div class="overlay-box">
+                  <span id="overlay-grade" class="overlay-grade" hidden>GRADE S</span>
                   <h3 id="overlay-title">Mottle: Hide &amp; Seek</h3>
                   <p id="overlay-desc">
-                    Collect fireflies fast to build <strong>Combo x2–x5</strong>. Freeze before a Seeker light hits you to earn <strong>+50 Ghost Stealth</strong>! Catch rare <strong>Queen Fireflies</strong> to cool Alert.
+                    Dart between <strong>Sanctuary Cover</strong> (1.6x faster Camo) to chain <strong>Combo x6</strong>. Freeze at &ge;75% Camo inside Seeker beams for <strong>+75 Ghost Stealth</strong>, or press <strong>Space / Hop</strong> for clutch escapes!
                   </p>
+                  <div class="overlay-legend">
+                    <span><strong>&#9829;&#9829;&#9829;</strong> 3 Dew Shields</span>
+                    <span><strong>Cover</strong> Fast Blend</span>
+                    <span><strong>Queen</strong> +1&#9829; &amp; -40% Alert</span>
+                  </div>
                   <div class="overlay-btns">
                     <button type="button" id="btn-start" class="btn btn-primary btn-lg">Start Run</button>
                     <button type="button" id="btn-share" class="btn btn-ghost btn-lg" hidden>Copy Score Card</button>
                   </div>
                   <p id="share-feedback" class="share-feedback" aria-live="polite"></p>
-                  <p class="overlay-hint">Drag (Mouse/Touch) or WASD / Arrows &bull; P to Pause</p>
+                  <p class="overlay-hint">Drag (Mouse/Touch) or WASD / Arrows &bull; Space / Double-Tap to Hop &bull; P to Pause</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Panel 2: Mottle Word Challenge -->
+        <!-- Panel 2: Mottle Word Challenge 2.0 (Valid/Bluff Deck + NYT 1-Letter Morph) -->
         <div id="panel-word" role="tabpanel" aria-labelledby="tab-word" hidden="until-found">
           <div class="panel-inner word-game-box">
             <div class="wg-header">
               <div>
                 <h2>Mottle Word Challenge: Valid or Bluff?</h2>
-                <p>Test your Scrabble &amp; NYT Connections instincts. Is each 6-letter camouflage or wordplay term valid in standard word games?</p>
+                <p>Test your Scrabble &amp; NYT Connections instincts across a 24-word shuffled deck or solve 1-letter wordplay morphs.</p>
               </div>
-              <div class="wg-score-pill">
-                Streak: <strong id="wg-streak">0</strong> &bull; Score: <strong id="wg-score">0</strong>
+              <div class="wg-header-right">
+                <div class="wg-mode-pills" role="group" aria-label="Word Challenge Sub-Mode">
+                  <button type="button" class="wg-mode-btn is-active" data-wg-mode="bluff" aria-pressed="true">Valid or Bluff</button>
+                  <button type="button" class="wg-mode-btn" data-wg-mode="morph" aria-pressed="false">NYT 1-Letter Morph</button>
+                </div>
+                <div class="wg-score-pill">
+                  Streak: <strong id="wg-streak">0</strong> &bull; Score: <strong id="wg-score">0</strong>
+                </div>
               </div>
+            </div>
+
+            <div class="wg-progress-track" aria-hidden="true">
+              <div id="wg-progress-fill" class="wg-progress-fill" style="width: 12.5%;"></div>
             </div>
 
             <div class="wg-stage">
               <div id="wg-tiles" class="scrabble-tiles wg-tiles-center" aria-live="polite"></div>
-              <p id="wg-clue" class="wg-clue">Tap Valid or Bluff to start the 8-word challenge.</p>
-              <div class="wg-actions">
+              <p id="wg-clue" class="wg-clue">Tap Valid or Bluff to start an 8-round shuffled challenge.</p>
+
+              <!-- Mode A Controls: Valid or Bluff -->
+              <div id="wg-actions-bluff" class="wg-actions">
                 <button type="button" id="wg-btn-valid" class="btn btn-primary btn-lg">Valid Word</button>
                 <button type="button" id="wg-btn-bluff" class="btn btn-ghost btn-lg">Bluff / Fake</button>
-                <button type="button" id="wg-btn-next" class="btn btn-outline btn-lg" hidden>Next Word &rarr;</button>
+              </div>
+
+              <!-- Mode B Controls: NYT 1-Letter Morph Choices -->
+              <div id="wg-actions-morph" class="wg-actions" hidden></div>
+
+              <div class="wg-next-row">
+                <button type="button" id="wg-btn-next" class="btn btn-outline btn-lg" hidden>Next Puzzle &rarr;</button>
+                <button type="button" id="wg-btn-newdeck" class="btn btn-primary btn-lg" hidden>Play New Shuffled Set</button>
+                <button type="button" id="wg-btn-share" class="btn btn-ghost btn-lg" hidden>Copy Word Score</button>
               </div>
               <p id="wg-feedback" class="wg-feedback" aria-live="polite"></p>
             </div>
