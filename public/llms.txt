@@ -1,16 +1,26 @@
 # IsMottleAGame.net
 
-> Independent browser arcade and reference guide answering "Is Mottle a game?" with live playable HTML5 gameplay and verified English word-game data.
+> Independent dual-mode browser arcade and word-game reference answering "Is Mottle a game?" with a playable 4-biome HTML5 camouflage stealth edition, a Daily Mottle challenge, and verified Scrabble / Words With Friends / NYT Connections wordplay data.
 
-## Quick Answer
-- **Is Mottle a game?** Yes. *Mottle - Hide & Seek* is a real-time camouflage survival browser game created by Star Lord and hosted on 8x.gg (`https://www.8x.gg/apps/xPKXL5uurAzb6pAG`).
-- **Is "mottle" a valid Scrabble / word-game word?** Yes. `MOTTLE` is a valid 6-letter English verb and noun worth **10 base points** in Scrabble (M=3, O=1, T=1, T=1, L=1, E=1) and Words With Friends, and has appeared in *NYT Connections* wordplay (`bottle` -> `mottle`).
-- **Is Mottle Game the same as Motel Manager Simulator?** No. "Mottle" refers to spotted/blotched camouflage, not a motel business simulator.
+## Quick Facts & Disambiguation
+- **Is Mottle a game?** Yes. *Mottle – Hide & Seek* is a real-time camouflage survival browser game originally created by Star Lord on 8x.gg (`https://www.8x.gg/apps/xPKXL5uurAzb6pAG`).
+- **Is "mottle" a valid Scrabble and Words With Friends word?** Yes. `MOTTLE` is an official 6-letter English verb and noun worth **8 base points in Scrabble** (`M=3, O=1, T=1, T=1, L=1, E=1`, NASPA TWL & Collins CSW) and **10 base points in Words With Friends** (`M=4, O=1, T=1, T=1, L=2, E=1`). It also appeared in *The New York Times Connections* first-letter wordplay (`bottle` -> `mottle`).
+- **Is there a physical Mottle board game?** No commercial tabletop box is titled *Mottle*. Searchers typing "mottle board game" are usually checking `MOTTLE` for a Scrabble/word board game dispute, or recalling spotted/camouflage tabletop games like *Spot It! (Dobble)*, *The Chameleon*, or *Azul*.
+- **Is Mottle Game the same as Motel Manager Simulator?** No. "Mottle" (double T, `-LE`) means spotted or dappled camouflage coloring, not a hospitality "Motel" (single T, `-EL`) business simulator.
 
-## What You Can Do on IsMottleAGame.net
-- **Play Mottle: Hide & Seek (3 Biomes):** Instant HTML5 Canvas edition with Daylight, Moss, Tidepool, and Ember themes, combo multipliers (x1-x5), Ghost Stealth (+50) bonuses, and Queen Fireflies.
-- **Play Mottle Word Challenge:** An 8-round Scrabble & NYT Connections validity quiz.
-- **Original Creator Link:** Direct link to Star Lord's original build on 8x.gg (`https://www.8x.gg/apps/xPKXL5uurAzb6pAG`).
+## Canonical Pages & Tools on IsMottleAGame.net
+- **Homepage & Dual-Mode Stage:** `https://ismottleagame.net/` — Play *Mottle: Hide & Seek 2.0* (4 biomes, Sanctuary Cover 1.6x Camo, 3 Dew Shields, Space Shadow Hop, Combo x6, +75 Ghost Stealth, Cyan Queen & Prism Sparks) + *Mottle Word Challenge 2.0* (24-word Valid/Bluff deck + NYT 1-Letter Morph).
+- **Daily Mottle Seed Challenge:** `https://ismottleagame.net/daily/` — Deterministic UTC daily camouflage stealth seed and 3-step word morph puzzle with spoiler-free scorecard sharing.
+- **Mottle Hide & Seek Strategy & Controls Guide:** `https://ismottleagame.net/mottle-hide-and-seek/` — Biome cover physics, acoustic twig/water ripples, 3 Seeker Warden AI archetypes, and S-Grade stealth routing.
+- **Is Mottle a Board Game? Tabletop & Word Guide:** `https://ismottleagame.net/is-mottle-a-board-game/` — Complete disambiguation between Scrabble/WWF board play, camouflage party board games, and browser stealth.
+- **Mottle Scrabble, WWF & NYT Connections Lexicon Guide:** `https://ismottleagame.net/mottle-scrabble-word/` — Interactive tile score calculator, inflections (`mottles`, `mottled`, `mottling`), 1-letter hooks, and anagrams.
+- **Games Like Mottle (No-Download Stealth & Word Browser Games):** `https://ismottleagame.net/games-like-mottle/` — Curated comparison of browser camouflage, light-cone evasion, and daily word-morph games.
+- **Editorial & Trust Pages:**
+  - About & Non-Affiliation Disclosure: `https://ismottleagame.net/about/`
+  - Privacy Policy: `https://ismottleagame.net/privacy/`
+  - Terms of Use: `https://ismottleagame.net/terms/`
+  - Contact & Corrections: `https://ismottleagame.net/contact/`
 
-## Last Updated
-- 2026-11-15
+## Editorial Attribution & Last Updated
+- Maintained independently by Jason Guo (`https://ismottleagame.net/about/`). Not affiliated with or endorsed by 8x.gg or Star Lord.
+- Last Updated: 2026-12-14

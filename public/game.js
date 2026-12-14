@@ -1,6 +1,55 @@
 (() => {
   "use strict";
 
+  // --- Safe GA4 Event Helper & Deterministic UTC Daily Seed Engine ---
+  function trackEvent(eventName, eventParams = {}) {
+    try {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", eventName, eventParams);
+      } else if (Array.isArray(window.dataLayer)) {
+        window.dataLayer.push({ event: eventName, ...eventParams });
+      }
+    } catch {
+      // Ignore analytics blocked environments
+    }
+  }
+
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getUtcDailyInfo() {
+    const now = new Date();
+    const yyyy = now.getUTCFullYear();
+    const mm = String(now.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(now.getUTCDate()).padStart(2, "0");
+    const dateStr = `${yyyy}-${mm}-${dd}`;
+    const epochMs = Date.UTC(2026, 10, 15); // 2026-11-15 = Day #1
+    const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const dayNum = Math.max(1, Math.floor((todayMs - epochMs) / 86400000) + 1);
+    const biomeOrder = ["daylight", "forest", "tidepool", "ember"];
+    const biomeKey = biomeOrder[(dayNum - 1) % biomeOrder.length];
+    return { dateStr, dayNum, seed: hashSeed(`mottle-daily-${dateStr}`), biomeKey };
+  }
+
+  const DAILY_INFO = getUtcDailyInfo();
+
   // --- Tabs (Hide & Seek vs Word Challenge) + URL Scope Sync ---
   const tabArcade = document.getElementById("tab-arcade");
   const tabWord = document.getElementById("tab-word");
@@ -43,28 +92,32 @@
   }
 
   function selectTab(targetTab, focusTab = false, updateUrl = true) {
+    if (!tabArcade || !tabWord) return;
     currentMode = targetTab === tabWord ? "word" : "arcade";
     tabs.forEach((tab, idx) => {
+      if (!tab || !panels[idx]) return;
       const active = tab === targetTab;
       tab.setAttribute("aria-selected", String(active));
       panels[idx].hidden = active ? false : "until-found";
     });
-    arcadeControls.hidden = targetTab !== tabArcade;
-    if (focusTab) targetTab.focus();
+    if (arcadeControls) arcadeControls.hidden = targetTab !== tabArcade;
+    if (focusTab && targetTab) targetTab.focus();
     if (updateUrl) syncUrlScope(true);
     syncLoopActivity();
   }
 
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => selectTab(tab));
-    tab.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        e.preventDefault();
-        const next = tab === tabArcade ? tabWord : tabArcade;
-        selectTab(next, true);
-      }
+  if (tabArcade && tabWord) {
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const next = tab === tabArcade ? tabWord : tabArcade;
+          selectTab(next, true);
+        }
+      });
     });
-  });
+  }
 
   document.addEventListener("beforematch", (e) => {
     const panel = e.target.closest('[role="tabpanel"]');
@@ -139,7 +192,7 @@
       alertPct: 8,
       alertText: "08%",
       alertColor: "#f5c451",
-      outcome: "+50 Ghost Stealth Armed",
+      outcome: "+75 Ghost Stealth Armed",
       svgLabel: "CAMO 94% • GHOST HIDDEN",
       coneStroke: "#f5c451",
       ringStroke: "#34d399",
@@ -165,8 +218,8 @@
       alertPct: 14,
       alertText: "14%",
       alertColor: "#38bdf8",
-      outcome: "Queen 3x • -35% Alert Vent",
-      svgLabel: "QUEEN CAUGHT • -35% ALERT",
+      outcome: "Queen +1♥ • -40% Alert Vent",
+      svgLabel: "QUEEN CAUGHT • -40% ALERT",
       coneStroke: "#38bdf8",
       ringStroke: "#38bdf8",
       labelFill: "#bae6fd"
@@ -295,15 +348,32 @@
   const queryMode = params.get("mode");
   const savedTheme = localStorage.getItem(THEME_KEY);
 
+  const canvas = document.getElementById("mottle-canvas");
+  const isDailyArena = Boolean(
+    (canvas && canvas.dataset.dailySeed === "true") || params.get("daily") === "1"
+  );
+  let seededPrng = mulberry32(DAILY_INFO.seed);
+  function reseedDaily(stepOffset = 0) {
+    seededPrng = mulberry32((DAILY_INFO.seed + Math.imul(stepOffset, 2654435761)) >>> 0);
+  }
+  function arenaRand() {
+    return isDailyArena ? seededPrng() : Math.random();
+  }
+
   currentBiome =
     queryBiome && BIOMES[queryBiome]
       ? queryBiome
-      : savedTheme && BIOMES[savedTheme]
-        ? savedTheme
-        : "daylight";
+      : isDailyArena
+        ? DAILY_INFO.biomeKey
+        : savedTheme && BIOMES[savedTheme]
+          ? savedTheme
+          : "daylight";
 
   const biomeBtns = document.querySelectorAll("[data-biome-pick]");
   const arenaPerkPill = document.getElementById("arena-perk-pill");
+
+  let syncLoopActivity = () => {};
+  let regenerateArenaOnTheme = null;
 
   function applyTheme(name, regen = true, updateUrl = false) {
     if (!BIOMES[name]) return;
@@ -318,21 +388,22 @@
     if (arenaPerkPill) {
       arenaPerkPill.textContent = BIOMES[name].perkText;
     }
-    if (waveBanner.life > 0) {
-      waveBanner.text = `ROUND ${round} • ${BIOMES[name].label.toUpperCase()}`;
-    }
-    if (regen) {
-      generateTerrain();
-      buildTacticalZones(round);
-      render();
+    if (regen && typeof regenerateArenaOnTheme === "function") {
+      regenerateArenaOnTheme(name);
     }
     if (updateUrl) syncUrlScope(true);
   }
+
+  biomeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.biomePick, true, true));
+  });
+  applyTheme(currentBiome, false, false);
 
   if (btnShareScope) {
     btnShareScope.addEventListener("click", async () => {
       syncUrlScope(true);
       const shareUrl = window.location.href;
+      trackEvent("share_click", { share_type: "arena_link", biome: currentBiome });
       try {
         await navigator.clipboard.writeText(shareUrl);
         if (scopeToast) scopeToast.textContent = "Copied arena link!";
@@ -346,7 +417,7 @@
   }
 
   // --- HiDPI Canvas & Dual Offscreen Terrain Buffers ---
-  const canvas = document.getElementById("mottle-canvas");
+  if (canvas) {
   const ctx = canvas.getContext("2d");
   const arenaFloats = document.querySelector(".arena-hud-floats");
   const overlay = document.getElementById("arena-overlay");
@@ -447,18 +518,18 @@
 
     // Layered organic mottled patches
     for (let i = 0; i < 175; i++) {
-      const x = Math.random() * W;
-      const y = Math.random() * H;
-      const rx = 24 + Math.random() * 84;
-      const ry = 18 + Math.random() * 64;
-      trCtx.globalAlpha = 0.42 + Math.random() * 0.36;
+      const x = arenaRand() * W;
+      const y = arenaRand() * H;
+      const rx = 24 + arenaRand() * 84;
+      const ry = 18 + arenaRand() * 64;
+      trCtx.globalAlpha = 0.42 + arenaRand() * 0.36;
       drawOrganicLichenPatch(
         trCtx,
         x,
         y,
         rx,
         ry,
-        Math.random() * Math.PI,
+        arenaRand() * Math.PI,
         b.patches[i % b.patches.length]
       );
     }
@@ -468,10 +539,10 @@
     trCtx.strokeStyle = b.vein;
     trCtx.lineWidth = 1.2;
     for (let v = 0; v < 48; v++) {
-      const sx = Math.random() * W;
-      const sy = Math.random() * H;
-      const ang = Math.random() * Math.PI * 2;
-      const len = 24 + Math.random() * 58;
+      const sx = arenaRand() * W;
+      const sy = arenaRand() * H;
+      const ang = arenaRand() * Math.PI * 2;
+      const len = 24 + arenaRand() * 58;
       trCtx.beginPath();
       trCtx.moveTo(sx, sy);
       trCtx.quadraticCurveTo(
@@ -486,7 +557,7 @@
     // Fine mineral & bioluminescent spore grain
     for (let i = 0; i < 340; i++) {
       trCtx.beginPath();
-      trCtx.arc(Math.random() * W, Math.random() * H, 0.9 + Math.random() * 2.4, 0, Math.PI * 2);
+      trCtx.arc(arenaRand() * W, arenaRand() * H, 0.9 + arenaRand() * 2.4, 0, Math.PI * 2);
       trCtx.fillStyle = i % 2 === 0 ? b.speckle : "rgba(0, 0, 0, 0.22)";
       trCtx.fill();
     }
@@ -639,21 +710,21 @@
     hazardZones = [];
     const coverCount = Math.min(3 + (waveNum >= 3 ? 1 : 0), 4);
     for (let i = 0; i < coverCount; i++) {
-      const sectorX = ((i + 0.5) / coverCount) * (W - 220) + 110 + (Math.random() - 0.5) * 70;
-      const sectorY = (i % 2 === 0 ? 0.3 : 0.7) * (H - 150) + 75 + (Math.random() - 0.5) * 70;
+      const sectorX = ((i + 0.5) / coverCount) * (W - 220) + 110 + (arenaRand() - 0.5) * 70;
+      const sectorY = (i % 2 === 0 ? 0.3 : 0.7) * (H - 150) + 75 + (arenaRand() - 0.5) * 70;
       coverZones.push({
         x: Math.max(85, Math.min(W - 85, sectorX)),
         y: Math.max(85, Math.min(H - 85, sectorY)),
-        r: 44 + Math.random() * 10,
-        seed: Math.random() * Math.PI * 2,
+        r: 44 + arenaRand() * 10,
+        seed: arenaRand() * Math.PI * 2,
         rustle: 0
       });
     }
 
     const hazardCount = Math.min(2 + Math.floor(waveNum / 3), 3);
     for (let j = 0; j < hazardCount; j++) {
-      let hx = 140 + Math.random() * (W - 280);
-      let hy = 100 + Math.random() * (H - 200);
+      let hx = 140 + arenaRand() * (W - 280);
+      let hy = 100 + arenaRand() * (H - 200);
       for (const cz of coverZones) {
         if (Math.hypot(hx - cz.x, hy - cz.y) < cz.r + 56) {
           hx = W - hx;
@@ -663,8 +734,8 @@
       hazardZones.push({
         x: Math.max(90, Math.min(W - 90, hx)),
         y: Math.max(90, Math.min(H - 90, hy)),
-        r: 34 + Math.random() * 8,
-        seed: Math.random() * Math.PI * 2
+        r: 34 + arenaRand() * 8,
+        seed: arenaRand() * Math.PI * 2
       });
     }
   }
@@ -730,6 +801,7 @@
   ];
 
   function spawnWave(waveNum) {
+    if (isDailyArena) reseedDaily(waveNum * 97);
     buildTacticalZones(waveNum);
     roundGhostCount = 0;
     roundTookDamage = false;
@@ -740,8 +812,8 @@
       let fx, fy;
       let tries = 0;
       do {
-        fx = 52 + Math.random() * (W - 104);
-        fy = 52 + Math.random() * (H - 104);
+        fx = 52 + arenaRand() * (W - 104);
+        fy = 52 + arenaRand() * (H - 104);
         tries++;
       } while (Math.hypot(fx - player.x, fy - player.y) < 115 && tries < 10);
 
@@ -751,9 +823,9 @@
         homeY: fy,
         x: fx,
         y: fy,
-        phase: Math.random() * Math.PI * 2,
-        orbitR: 6 + Math.random() * 11,
-        orbitSpd: (0.9 + Math.random() * 0.8) * (i % 2 === 0 ? 1 : -1),
+        phase: arenaRand() * Math.PI * 2,
+        orbitR: 6 + arenaRand() * 11,
+        orbitSpd: (0.9 + arenaRand() * 0.8) * (i % 2 === 0 ? 1 : -1),
         r: isPrism ? 8.5 : 7,
         kind: isPrism ? "prism" : "normal"
       });
@@ -763,8 +835,8 @@
     const seekerCount = Math.min(2 + Math.floor(waveNum / 2), 6);
     for (let i = 0; i < seekerCount; i++) {
       const angle = (Math.PI * 2 * i) / seekerCount;
-      const sx = W * (0.18 + 0.64 * (i % 2 === 0 ? 0.22 : 0.78)) + (Math.random() - 0.5) * 110;
-      const sy = H * (0.22 + 0.56 * (i % 2)) + (Math.random() - 0.5) * 90;
+      const sx = W * (0.18 + 0.64 * (i % 2 === 0 ? 0.22 : 0.78)) + (arenaRand() - 0.5) * 110;
+      const sy = H * (0.22 + 0.56 * (i % 2)) + (arenaRand() - 0.5) * 90;
 
       let archetype = "lantern";
       if (waveNum >= 3 && i === 1) archetype = "twin";
@@ -777,9 +849,9 @@
         y: Math.max(64, Math.min(H - 64, sy)),
         vx: Math.cos(angle) * baseSpeed,
         vy: Math.sin(angle) * baseSpeed,
-        lookAngle: Math.random() * Math.PI * 2,
+        lookAngle: arenaRand() * Math.PI * 2,
         turnSpeed:
-          (archetype === "twin" ? 0.85 : 0.65 + Math.random() * 0.5 + waveNum * 0.06) *
+          (archetype === "twin" ? 0.85 : 0.65 + arenaRand() * 0.5 + waveNum * 0.06) *
           (i % 2 === 0 ? 1 : -1),
         coneRange: archetype === "twin" ? 168 + Math.min(waveNum * 6, 42) : 182 + Math.min(waveNum * 8, 56),
         coneHalf: archetype === "twin" ? 0.31 : 0.41,
@@ -788,7 +860,7 @@
         investigateX: 0,
         investigateY: 0,
         investigateTimer: 0,
-        dustSeed: Math.random() * 100
+        dustSeed: arenaRand() * 100
       });
     }
 
@@ -839,6 +911,7 @@
   }
 
   function startNewGame() {
+    if (isDailyArena) reseedDaily(0);
     generateTerrain();
     round = 1;
     lives = 3;
@@ -872,6 +945,11 @@
     btnShare.hidden = true;
     shareFeedback.textContent = "";
     btnPause.textContent = "Pause";
+    trackEvent("game_start", {
+      mode: isDailyArena ? "daily_arcade" : "arcade",
+      biome: currentBiome,
+      daily_seed: isDailyArena ? DAILY_INFO.dateStr : "none"
+    });
     updateHUD();
     syncLoopActivity();
   }
@@ -902,6 +980,26 @@
     return "GRADE C • FLEDGLING FIREFLY";
   }
 
+  function recordDailyArcadeResult(finalScore, finalGrade) {
+    if (!isDailyArena) return;
+    const dBestKey = `mottle_daily_best_${DAILY_INFO.dateStr}`;
+    const prevDailyBest = Number(localStorage.getItem(dBestKey) || 0);
+    if (finalScore > prevDailyBest) {
+      localStorage.setItem(dBestKey, String(finalScore));
+      localStorage.setItem(`mottle_daily_grade_${DAILY_INFO.dateStr}`, finalGrade);
+    }
+    const lastPlayedDate = localStorage.getItem("mottle_daily_last_date");
+    let streak = Number(localStorage.getItem("mottle_daily_streak") || 0);
+    if (lastPlayedDate !== DAILY_INFO.dateStr) {
+      const yest = new Date(Date.now() - 86400000);
+      const yStr = `${yest.getUTCFullYear()}-${String(yest.getUTCMonth() + 1).padStart(2, "0")}-${String(yest.getUTCDate()).padStart(2, "0")}`;
+      streak = lastPlayedDate === yStr ? streak + 1 : 1;
+      localStorage.setItem("mottle_daily_last_date", DAILY_INFO.dateStr);
+      localStorage.setItem("mottle_daily_streak", String(streak));
+    }
+    window.dispatchEvent(new CustomEvent("mottle:dailyupdate"));
+  }
+
   function triggerGameOver() {
     state = "gameover";
     if (score > best) {
@@ -909,15 +1007,27 @@
       localStorage.setItem(BEST_KEY, String(best));
       broadcastBestScore();
     }
+    const gradeStr = computeRunGrade();
+    recordDailyArcadeResult(score, gradeStr);
+    trackEvent("game_over", {
+      mode: isDailyArena ? "daily_arcade" : "arcade",
+      round,
+      score,
+      grade: gradeStr,
+      ghost_steals: ghostCount,
+      daily_seed: isDailyArena ? DAILY_INFO.dateStr : "none"
+    });
     screenShake = 11;
     playTone(190, 0.36, "sawtooth", 0.08, 95);
     if (overlayGrade) {
-      overlayGrade.textContent = computeRunGrade();
+      overlayGrade.textContent = gradeStr;
       overlayGrade.hidden = false;
     }
-    overlayTitle.textContent = "Out of Dew Shields!";
+    overlayTitle.textContent = isDailyArena
+      ? `Daily #${DAILY_INFO.dayNum} Run Complete!`
+      : "Out of Dew Shields!";
     overlayDesc.textContent = `Reached Round ${round} in ${BIOMES[currentBiome].label}. Score: ${score.toLocaleString()} (Best: ${best.toLocaleString()}) • Ghost Steals: ${ghostCount}`;
-    btnStart.textContent = "Play Again";
+    btnStart.textContent = isDailyArena ? "Retry Today's Seed" : "Play Again";
     btnShare.hidden = false;
     shareFeedback.textContent = "";
     overlay.hidden = false;
@@ -925,7 +1035,15 @@
   }
 
   btnShare.addEventListener("click", async () => {
-    const text = `Mottle: Hide & Seek (${BIOMES[currentBiome].label}) — Round ${round} | Score: ${score.toLocaleString()} | Ghost Steals: ${ghostCount} | ${computeRunGrade()} — Play at https://ismottleagame.net/`;
+    const prefix = isDailyArena
+      ? `Mottle Daily #${DAILY_INFO.dayNum} (${DAILY_INFO.dateStr} • ${BIOMES[currentBiome].label})`
+      : `Mottle: Hide & Seek (${BIOMES[currentBiome].label})`;
+    const shareTargetUrl = isDailyArena ? "https://ismottleagame.net/daily/" : "https://ismottleagame.net/";
+    const text = `${prefix} — Round ${round} | Score: ${score.toLocaleString()} | Ghost Steals: ${ghostCount} | ${computeRunGrade()} — Play at ${shareTargetUrl}`;
+    trackEvent("share_click", {
+      share_type: isDailyArena ? "daily_arcade_score" : "arcade_score",
+      score
+    });
     try {
       await navigator.clipboard.writeText(text);
       shareFeedback.textContent = "Copied score card to clipboard!";
@@ -1228,6 +1346,8 @@
     // Round Clear & Perfect Unspotted Stealth Bonus
     if (fireflies.length === 0) {
       const clearBonus = 250 + (roundTookDamage ? 0 : 200);
+      const clearedRound = round;
+      const wasPerfect = !roundTookDamage;
       round += 1;
       score += clearBonus;
       if (score > best) {
@@ -1235,10 +1355,16 @@
         localStorage.setItem(BEST_KEY, String(best));
         broadcastBestScore();
       }
+      trackEvent("round_clear", {
+        round: clearedRound,
+        score,
+        perfect_stealth: wasPerfect,
+        daily_seed: isDailyArena ? DAILY_INFO.dateStr : "none"
+      });
       addPopup(
         player.x,
         player.y - 22,
-        roundTookDamage ? `ROUND ${round}! +250` : `PERFECT STEALTH! +${clearBonus}`,
+        wasPerfect ? `PERFECT STEALTH! +${clearBonus}` : `ROUND ${round}! +250`,
         "#34d399",
         true
       );
@@ -1937,7 +2063,7 @@
     return currentMode === "arcade" && canvasInViewport && !document.hidden;
   }
 
-  function syncLoopActivity() {
+  syncLoopActivity = function () {
     if (shouldRunLoop()) {
       if (!rafId) {
         lastTime = 0;
@@ -1947,7 +2073,17 @@
       cancelAnimationFrame(rafId);
       rafId = 0;
     }
-  }
+  };
+
+  regenerateArenaOnTheme = function (name) {
+    if (waveBanner.life > 0) {
+      waveBanner.text = `ROUND ${round} • ${BIOMES[name].label.toUpperCase()}`;
+    }
+    if (isDailyArena) reseedDaily(0);
+    generateTerrain();
+    buildTacticalZones(round);
+    render();
+  };
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && state === "playing") {
@@ -1967,10 +2103,6 @@
   }
 
   // --- Input Listeners ---
-  biomeBtns.forEach((btn) => {
-    btn.addEventListener("click", () => applyTheme(btn.dataset.biomePick, true, true));
-  });
-
   btnStart.addEventListener("click", () => {
     if (state === "paused") togglePause();
     else startNewGame();
@@ -2051,20 +2183,21 @@
     syncArenaDimensions(true);
   });
 
+  if (isDailyArena) reseedDaily(0);
   syncArenaDimensions(false);
   initAmbientMotes();
-  applyTheme(currentBiome, false, false);
   generateTerrain();
   spawnWave(1);
   if (arenaFloats) arenaFloats.hidden = true;
   updateHUD();
   broadcastBestScore();
   render();
-  if (queryMode === "word") {
+  if (queryMode === "word" && tabWord) {
     selectTab(tabWord, false, false);
   } else {
     syncLoopActivity();
   }
+  } // end if (canvas)
 
   // =========================================================================
   // PANEL 2: MOTTLE WORD CHALLENGE 2.0 (24-Word Shuffled Deck + NYT Morph)
@@ -2248,7 +2381,8 @@
     return [...word].reduce((acc, ch) => acc + (table[ch] || 1), 0);
   }
 
-  function startWordRun(subMode = wgSubMode) {
+  if (wgTiles && wgBtnValid && wgBtnBluff && wgBtnNext) {
+  function startWordRun(subMode = wgSubMode, userInitiated = false) {
     wgSubMode = subMode;
     wgIdx = 0;
     wgStreakVal = 0;
@@ -2258,6 +2392,9 @@
     wgScore.textContent = "0";
     wgActiveDeck =
       wgSubMode === "bluff" ? shuffleSlice(WORD_POOL_24, RUN_LEN) : shuffleSlice(MORPH_PUZZLES, RUN_LEN);
+    if (userInitiated) {
+      trackEvent("game_start", { mode: `word_${wgSubMode}`, biome: currentBiome });
+    }
     renderWordCard();
   }
 
@@ -2330,6 +2467,12 @@
       wgFeedback.textContent += ` • Set Complete: ${wgCorrectCount}/${RUN_LEN} (${wgScoreVal} pts)!`;
       if (wgBtnNewDeck) wgBtnNewDeck.hidden = false;
       if (wgBtnShare) wgBtnShare.hidden = false;
+      trackEvent("word_set_complete", {
+        sub_mode: wgSubMode,
+        correct: wgCorrectCount,
+        total: RUN_LEN,
+        score: wgScoreVal
+      });
     } else {
       wgBtnNext.hidden = false;
     }
@@ -2375,12 +2518,13 @@
     renderWordCard();
   });
   if (wgBtnNewDeck) {
-    wgBtnNewDeck.addEventListener("click", () => startWordRun(wgSubMode));
+    wgBtnNewDeck.addEventListener("click", () => startWordRun(wgSubMode, true));
   }
   if (wgBtnShare) {
     wgBtnShare.addEventListener("click", async () => {
       const modeName = wgSubMode === "morph" ? "NYT 1-Letter Morph" : "Valid or Bluff";
       const txt = `Mottle Word Challenge (${modeName}) — ${wgCorrectCount}/${RUN_LEN} | Score: ${wgScoreVal} — Play at https://ismottleagame.net/?mode=word`;
+      trackEvent("share_click", { share_type: "word_score", sub_mode: wgSubMode, score: wgScoreVal });
       try {
         await navigator.clipboard.writeText(txt);
         wgFeedback.textContent = "Copied Word Challenge score to clipboard!";
@@ -2398,11 +2542,12 @@
         b.classList.toggle("is-active", active);
         b.setAttribute("aria-pressed", String(active));
       });
-      startWordRun(nextMode);
+      startWordRun(nextMode, true);
     });
   });
 
-  startWordRun("bluff");
+  startWordRun("bluff", false);
+  } // end if (wgTiles)
 
   // =========================================================================
   // 1-TO-1 CONTENT MICRO-TOOLS (#word-meaning Rack & #comparison Matcher)
@@ -2468,6 +2613,7 @@
         b.setAttribute("aria-pressed", String(b.classList.contains("is-active")));
       });
       updateLexiconRack();
+      trackEvent("lexicon_interact", { word: lexWord, multiplier: lexMult });
     });
   });
 
@@ -2480,6 +2626,7 @@
         b.setAttribute("aria-pressed", String(active));
       });
       updateLexiconRack();
+      trackEvent("lexicon_interact", { word: lexWord, multiplier: lexMult });
     });
   });
 
@@ -2529,5 +2676,180 @@
       },
       { passive: true }
     );
+  }
+
+  // =========================================================================
+  // CLUSTER PAGE MICRO-TOOLS: Daily 3-Step Morph, Hook Explorer, Board Matcher
+  // =========================================================================
+  const dailyNumEl = document.getElementById("daily-edition-num");
+  const dailyDateEl = document.getElementById("daily-utc-date");
+  const dailyBiomeEl = document.getElementById("daily-biome-name");
+  const dailyStreakEl = document.getElementById("daily-streak-count");
+  const dailyBestEl = document.getElementById("daily-best-readout");
+  const dailyShareCardBtn = document.getElementById("btn-daily-combined-share");
+  const dailyShareMsg = document.getElementById("daily-combined-msg");
+
+  function refreshDailyHeaderUI() {
+    if (dailyNumEl) dailyNumEl.textContent = `#${DAILY_INFO.dayNum}`;
+    if (dailyDateEl) dailyDateEl.textContent = DAILY_INFO.dateStr;
+    if (dailyBiomeEl) dailyBiomeEl.textContent = BIOMES[DAILY_INFO.biomeKey].label;
+    if (dailyStreakEl) {
+      const s = Number(localStorage.getItem("mottle_daily_streak") || 0);
+      dailyStreakEl.textContent = `${s} Day${s === 1 ? "" : "s"}`;
+    }
+    if (dailyBestEl) {
+      const db = Number(localStorage.getItem(`mottle_daily_best_${DAILY_INFO.dateStr}`) || 0);
+      dailyBestEl.textContent = db > 0 ? `${db.toLocaleString()} pts` : "Unplayed";
+    }
+  }
+  refreshDailyHeaderUI();
+  window.addEventListener("mottle:dailyupdate", refreshDailyHeaderUI);
+
+  const dmStage = document.getElementById("daily-morph-stage");
+  if (dmStage) {
+    const dmRng = mulberry32((DAILY_INFO.seed ^ 0x9e3779b9) >>> 0);
+    const pool = [...MORPH_PUZZLES];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(dmRng() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const dailySet = pool.slice(0, 3);
+    let dmIdx = 0;
+    const dmResults = [];
+    const dmTiles = document.getElementById("dm-tiles");
+    const dmPrompt = document.getElementById("dm-prompt");
+    const dmChoices = document.getElementById("dm-choices");
+    const dmStatus = document.getElementById("dm-status");
+
+    function renderDmStep() {
+      if (!dmTiles || !dmPrompt || !dmChoices || !dmStatus) return;
+      if (dmIdx >= dailySet.length) {
+        const emojis = dmResults.map((ok) => (ok ? "🟩" : "🟨")).join("");
+        const solved = dmResults.filter(Boolean).length;
+        localStorage.setItem(`mottle_daily_morph_${DAILY_INFO.dateStr}`, emojis);
+        dmPrompt.textContent = `Daily Word Morph #${DAILY_INFO.dayNum} Complete: ${solved}/3 (${emojis})`;
+        dmChoices.innerHTML = "";
+        dmStatus.textContent = "Now run Today's Camouflage Arena above or copy your combined Daily Scorecard!";
+        trackEvent("daily_morph_complete", {
+          daily_seed: DAILY_INFO.dateStr,
+          solved
+        });
+        return;
+      }
+      const step = dailySet[dmIdx];
+      dmTiles.innerHTML = "";
+      [...step.from].forEach((ch) => {
+        const d = document.createElement("div");
+        d.className = "tile";
+        d.innerHTML = `${ch}<sub>${LETTER_PTS[ch] || 1}</sub>`;
+        dmTiles.appendChild(d);
+      });
+      dmPrompt.textContent = `Clue ${dmIdx + 1} of 3: ${step.prompt}`;
+      dmChoices.innerHTML = "";
+      step.choices.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-ghost";
+        b.textContent = c.label;
+        b.addEventListener("click", () => {
+          const ok = c.idx === step.idx && c.ch === step.toChar;
+          dmResults.push(ok);
+          dmStatus.textContent = ok
+            ? `Spot on! ${step.from} → ${step.target} (${wordPts(step.target, LETTER_PTS)} Scrabble / ${wordPts(step.target, WWF_PTS)} WWF pts).`
+            : `Close! The valid morph was ${step.from} → ${step.target}.`;
+          dmIdx += 1;
+          renderDmStep();
+        });
+        dmChoices.appendChild(b);
+      });
+    }
+    renderDmStep();
+  }
+
+  if (dailyShareCardBtn) {
+    dailyShareCardBtn.addEventListener("click", async () => {
+      const db = Number(localStorage.getItem(`mottle_daily_best_${DAILY_INFO.dateStr}`) || 0);
+      const dg = localStorage.getItem(`mottle_daily_grade_${DAILY_INFO.dateStr}`) || "Unplayed";
+      const dm = localStorage.getItem(`mottle_daily_morph_${DAILY_INFO.dateStr}`) || "⬜⬜⬜";
+      const card = `Mottle Daily #${DAILY_INFO.dayNum} (${DAILY_INFO.dateStr})\nBiome: ${BIOMES[DAILY_INFO.biomeKey].label}\nStealth Seed: ${db > 0 ? `${db.toLocaleString()} pts (${dg})` : "Pending"}\nWord Morph: ${dm}\nhttps://ismottleagame.net/daily/`;
+      trackEvent("share_click", { share_type: "daily_combined_card", daily_seed: DAILY_INFO.dateStr });
+      try {
+        await navigator.clipboard.writeText(card);
+        if (dailyShareMsg) dailyShareMsg.textContent = "Copied Daily Mottle scorecard!";
+      } catch {
+        if (dailyShareMsg) dailyShareMsg.textContent = card;
+      }
+    });
+  }
+
+  // Scrabble Hook & Blank-Tile Explorer (/mottle-scrabble-word/)
+  const hookLettersWrap = document.getElementById("hook-letter-buttons");
+  const hookOutput = document.getElementById("hook-explorer-output");
+  if (hookLettersWrap && hookOutput) {
+    const HOOK_DB = {
+      B: { plays: ["BOTTLE (8 Scrabble / 10 WWF) — Front hook replacement (NYT Connections pair)"], hit: true },
+      D: { plays: ["MOTTLED (10 Scrabble / 12 WWF) — Back hook +D (past tense / adjective)"], hit: true },
+      E: { plays: ["METTLE (8 Scrabble / 10 WWF) — Vowel swap O→E ('resilience & spirit')"], hit: true },
+      G: { plays: ["MOTTLING (11 Scrabble / 15 WWF) — +ING extension on open I-N-G lane"], hit: true },
+      K: { plays: ["KETTLE (10 Scrabble / 11 WWF) — Parallel -TTLE rhyme hook"], hit: false },
+      L: { plays: ["LITTLE (6 Scrabble / 8 WWF) — Common -TTLE board pattern"], hit: false },
+      M: { plays: ["MOTTLE (8 Scrabble / 10 WWF) — Base 6-letter noun & verb (TWL / CSW)"], hit: true },
+      N: { plays: ["NETTLE (6 Scrabble / 8 WWF) — Botanical stinging plant (-TTLE family)"], hit: false },
+      R: { plays: ["MOTTLER (9 Scrabble / 11 WWF) — Back hook +R (agent noun: one who mottles!, valid TWL/CSW)"], hit: true },
+      S: { plays: ["MOTTLES (9 Scrabble / 11 WWF) — Back hook +S (+50 pts if all 7 rack tiles played!)"], hit: true },
+      T: { plays: ["TOTTLE (6 Scrabble / 7 WWF) — Valid Collins CSW / TWL verb ('to toddle')"], hit: true },
+      W: { plays: ["WATTLE (9 Scrabble / 10 WWF) — Woven twigs / acacia (-TTLE cousin)"], hit: false },
+      Y: { plays: ["MOTLEY (11 Scrabble / 12 WWF) — Drops one T + Y ('variegated coloring'); note MOTTLY is invalid!"], hit: true }
+    };
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach((letter) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const entry = HOOK_DB[letter];
+      btn.className = entry && entry.hit ? "hook-btn is-hit" : "hook-btn";
+      if (letter === "S") btn.classList.add("is-active");
+      btn.textContent = letter;
+      btn.setAttribute("aria-label", `Test tile ${letter} with MOTTLE`);
+      btn.addEventListener("click", () => {
+        hookLettersWrap.querySelectorAll(".hook-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        trackEvent("lexicon_interact", { word: `HOOK_${letter}`, multiplier: "hook_finder" });
+        if (entry) {
+          hookOutput.innerHTML = `<strong>Tile +${letter}:</strong> ${entry.plays.join(" &bull; ")}`;
+        } else {
+          hookOutput.innerHTML = `<strong>Tile +${letter}:</strong> No direct 7-letter hook (` +
+            `<code>${letter}MOTTLE</code> and <code>MOTTLE${letter}</code> are both invalid in TWL &amp; Collins CSW). Save <code>MOTTLE</code> (8/10 pts) or play parallel hooks!`;
+        }
+      });
+      hookLettersWrap.appendChild(btn);
+    });
+  }
+
+  // Board Game Symptom Matcher (/is-mottle-a-board-game/)
+  const bgBtns = document.querySelectorAll("[data-bg-clue]");
+  const bgOut = document.getElementById("boardgame-matcher-result");
+  if (bgBtns.length && bgOut) {
+    const BG_RESULTS = {
+      scrabble:
+        '<strong>Likely Match: Scrabble / Words With Friends Dispute.</strong> There is no boxed board game named <em>Mottle</em> — players search "Mottle board game" during tabletop word games! Confirm it: <strong>MOTTLE is 100% legal</strong> (8 pts in Scrabble, 10 pts in WWF). <a href="/mottle-scrabble-word/">Open full tile &amp; hook chart &rarr;</a>',
+      spotit:
+        '<strong>Likely Match: Spot It! (Dobble) or Spotle.</strong> If you remember circular cards covered in spotted symbols where everyone races to spot matching icons, that tabletop hit is <em>Spot It!</em> (published as <em>Dobble</em> in Europe).',
+      chameleon:
+        '<strong>Likely Match: The Chameleon (Social Deduction Board Game).</strong> If one player had to "blend in" and camouflage their secret word guess around a 4&times;4 topic card grid without getting caught, you are thinking of <em>The Chameleon</em> by Big Potato Games.',
+      azul:
+        '<strong>Likely Match: Azul / Calico / Cascadia (Pattern Tile Drafting).</strong> If you drafted colorful speckled ceramic tiles or mottled wildlife tokens onto a personal board, check <em>Azul</em>, <em>Calico</em>, or <em>Cascadia</em> — or play our browser camouflage stealth edition on the <a href="/">homepage</a>!'
+    };
+    bgBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.bgClue;
+        if (!BG_RESULTS[k]) return;
+        bgBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        bgOut.innerHTML = BG_RESULTS[k];
+        trackEvent("lexicon_interact", { word: `BOARD_${k}`, multiplier: "board_matcher" });
+      });
+    });
   }
 })();

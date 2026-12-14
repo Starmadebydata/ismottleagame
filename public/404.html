@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Specimen Camouflaged Too Well | IsMottleAGame.net</title>
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root { color-scheme: light; --bg-deep: #f1efe2; --bg-surface: #f8f6ee; --bg-elevated: #e6e2d2; --border-subtle: rgba(17, 34, 25, 0.14); --border-control: #7d8f81; --text-primary: #112219; --text-secondary: #3d5245; --accent-firefly: #b85d0b; --accent-fill: #e59a23; --accent-moss: #0d6b58; --btn-primary-text: #141004; --shadow-card: 0 6px 20px rgba(17, 34, 25, 0.06); --radius-lg: 18px; --radius-md: 12px; --max-w: 1140px; }
+    [data-biome="forest"] { color-scheme: dark; --bg-deep: #09120e; --bg-surface: #0d1913; --bg-elevated: #15281f; --border-subtle: rgba(167, 243, 208, 0.15); --border-control: #3e6451; --text-primary: #eff6f1; --text-secondary: #a6c1b3; --accent-firefly: #f5c451; --accent-fill: #f5c451; --accent-moss: #34d399; --btn-primary-text: #141004; }
+    [data-biome="tidepool"] { color-scheme: dark; --bg-deep: #061019; --bg-surface: #091622; --bg-elevated: #112638; --border-subtle: rgba(125, 211, 252, 0.16); --border-control: #366082; --text-primary: #eef6ff; --text-secondary: #9cc0db; --accent-firefly: #38bdf8; --accent-fill: #38bdf8; --accent-moss: #2dd4bf; --btn-primary-text: #04131d; }
+    [data-biome="ember"] { color-scheme: dark; --bg-deep: #110908; --bg-surface: #180e0c; --bg-elevated: #271714; --border-subtle: rgba(251, 146, 60, 0.18); --border-control: #73493d; --text-primary: #fdf3ee; --text-secondary: #cfaea2; --accent-firefly: #fb923c; --accent-fill: #fb923c; --accent-moss: #fbbf24; --btn-primary-text: #1c0b04; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: "Plus Jakarta Sans Variable", system-ui, -apple-system, sans-serif; background: var(--bg-deep); color: var(--text-primary); line-height: 1.6; }
+    .container { width: min(100% - 2rem, var(--max-w)); margin-inline: auto; }
+    .site-header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg-deep) 88%, transparent); border-bottom: 1px solid var(--border-subtle); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.68rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--text-primary); text-decoration: none; font-weight: 800; font-size: 1.08rem; }
+    .brand-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--accent-fill); box-shadow: 0 0 12px var(--accent-fill); }
+  </style>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-biome="daylight">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>IsMottleAGame<span class="brand-tld">.net</span></span>
+      </a>
+      <div class="header-right">
+        <nav aria-label="Primary navigation">
+          <ul class="nav-list">
+            <li><a href="/#play">Play</a></li>
+            <li><a href="/daily/">Daily</a></li>
+            <li><a href="/mottle-hide-and-seek/">Strategy</a></li>
+            <li><a href="/is-mottle-a-board-game/">Board Game?</a></li>
+            <li><a href="/mottle-scrabble-word/">Scrabble</a></li>
+            <li><a href="/games-like-mottle/">Similar</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-hero" style="padding-block: 4rem;">
+    <div class="page-hero-card" style="text-align: center; max-width: 680px; margin-inline: auto;">
+      <p class="eyebrow">404 &bull; 100% Camo Achieved</p>
+      <h1>This Page Blended Into the Moss</h1>
+      <p class="lead">
+        We couldn&rsquo;t spot the URL you requested. Jump straight back into the 4-biome stealth arena, solve today&rsquo;s Daily Mottle Seed, or check a Scrabble tile score below.
+      </p>
+      <div class="hero-cta-row" style="justify-content: center; margin-top: 1.5rem;">
+        <a href="/#play" class="btn btn-primary btn-lg">Play Hide &amp; Seek</a>
+        <a href="/daily/" class="btn btn-ghost btn-lg">Today&rsquo;s Daily Mottle</a>
+        <a href="/mottle-scrabble-word/" class="btn btn-outline btn-lg">Scrabble Guide</a>
+      </div>
+    </div>
+  </main>
+  <script defer src="/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PFX2C6HG"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mottle: Hide &amp; Seek — Play Online, Controls &amp; Strategy</title>
+  <meta name="description" content="Play Mottle: Hide &amp; Seek online across 4 biomes and master Ghost Stealth (>=75% Camo), Sanctuary Cover, Space Shadow Hop, and all 3 Seeker Warden AI types.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ismottleagame.net/mottle-hide-and-seek/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#0f766e">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Mottle: Hide &amp; Seek — Play Online, Controls &amp; S-Grade Strategy">
+  <meta property="og:description" content="Complete frame-accurate field manual and playable 4-biome arena for Mottle: Hide &amp; Seek.">
+  <meta property="og:url" content="https://ismottleagame.net/mottle-hide-and-seek/">
+  <meta property="og:image" content="https://ismottleagame.net/og-image.png">
+  <style>
+    :root { color-scheme: light; --bg-deep: #f1efe2; --bg-surface: #f8f6ee; --bg-elevated: #e6e2d2; --border-subtle: rgba(17, 34, 25, 0.14); --border-control: #7d8f81; --text-primary: #112219; --text-secondary: #3d5245; --accent-firefly: #b85d0b; --accent-fill: #e59a23; --accent-moss: #0d6b58; --accent-alert: #c93b2b; --btn-primary-text: #141004; --shadow-card: 0 6px 20px rgba(17, 34, 25, 0.06); --shadow-elevated: 0 18px 42px rgba(17, 34, 25, 0.12); --radius-lg: 18px; --radius-md: 12px; --max-w: 1140px; }
+    [data-biome="forest"] { color-scheme: dark; --bg-deep: #09120e; --bg-surface: #0d1913; --bg-elevated: #15281f; --border-subtle: rgba(167, 243, 208, 0.15); --border-control: #3e6451; --text-primary: #eff6f1; --text-secondary: #a6c1b3; --accent-firefly: #f5c451; --accent-fill: #f5c451; --accent-moss: #34d399; --accent-alert: #f87171; --btn-primary-text: #141004; }
+    [data-biome="tidepool"] { color-scheme: dark; --bg-deep: #061019; --bg-surface: #091622; --bg-elevated: #112638; --border-subtle: rgba(125, 211, 252, 0.16); --border-control: #366082; --text-primary: #eef6ff; --text-secondary: #9cc0db; --accent-firefly: #38bdf8; --accent-fill: #38bdf8; --accent-moss: #2dd4bf; --accent-alert: #f87171; --btn-primary-text: #04131d; }
+    [data-biome="ember"] { color-scheme: dark; --bg-deep: #110908; --bg-surface: #180e0c; --bg-elevated: #271714; --border-subtle: rgba(251, 146, 60, 0.18); --border-control: #73493d; --text-primary: #fdf3ee; --text-secondary: #cfaea2; --accent-firefly: #fb923c; --accent-fill: #fb923c; --accent-moss: #fbbf24; --accent-alert: #f87171; --btn-primary-text: #1c0b04; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: "Plus Jakarta Sans Variable", system-ui, -apple-system, sans-serif; background: var(--bg-deep); color: var(--text-primary); line-height: 1.6; }
+    .container { width: min(100% - 2rem, var(--max-w)); margin-inline: auto; }
+    .site-header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg-deep) 88%, transparent); border-bottom: 1px solid var(--border-subtle); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.68rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--text-primary); text-decoration: none; font-weight: 800; font-size: 1.08rem; }
+    .brand-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--accent-fill); box-shadow: 0 0 12px var(--accent-fill); }
+  </style>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Mottle: Hide & Seek — Controls, Biome Mechanics & S-Grade Strategy Guide",
+        "url": "https://ismottleagame.net/mottle-hide-and-seek/",
+        "datePublished": "2026-12-14",
+        "dateModified": "2026-12-14",
+        "author": {
+          "@type": "Person",
+          "name": "Jason Guo",
+          "url": "https://ismottleagame.net/about/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ismottleagame.net/" },
+          { "@type": "ListItem", "position": 2, "name": "Hide & Seek Strategy", "item": "https://ismottleagame.net/mottle-hide-and-seek/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Who created the original Mottle - Hide & Seek browser game?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Mottle - Hide & Seek was originally created by independent developer Star Lord and published on 8x.gg. IsMottleAGame.net offers a custom multi-biome HTML5 Canvas edition with 3 Dew Shields and Shadow Hop controls because 8x.gg blocks third-party iframe embeds."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do you trigger Ghost Stealth in Mottle: Hide & Seek?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Release all movement controls before a Seeker light beam reaches you so your Camo meter climbs to 75% or higher. When a Seeker cone sweeps across your motionless camouflaged creature, you remain undetected and score +75 to +175 Ghost Stealth bonus points."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What do the 3 Dew Shields and Spore Cloak do?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each run starts with 3 Dew Shields (hearts). If your Alert meter hits 100%, you lose 1 Dew Shield and automatically trigger a 1.65-second emergency Spore Cloak invisibility burst instead of dying immediately. Catching an ice-cyan Queen Firefly restores 1 lost Dew Shield."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body data-biome="daylight">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>IsMottleAGame<span class="brand-tld">.net</span></span>
+      </a>
+      <div class="header-right">
+        <nav aria-label="Primary navigation">
+          <ul class="nav-list">
+            <li><a href="/#play">Play</a></li>
+            <li><a href="/daily/">Daily</a></li>
+            <li><a href="/mottle-hide-and-seek/" aria-current="page">Strategy</a></li>
+            <li><a href="/is-mottle-a-board-game/">Board Game?</a></li>
+            <li><a href="/mottle-scrabble-word/">Scrabble</a></li>
+            <li><a href="/games-like-mottle/">Similar</a></li>
+          </ul>
+        </nav>
+        <div class="theme-switcher" role="group" aria-label="Biome Theme">
+          <button type="button" class="theme-dot is-active" data-biome-pick="daylight" aria-pressed="true">Day</button>
+          <button type="button" class="theme-dot" data-biome-pick="forest" aria-pressed="false">Moss</button>
+          <button type="button" class="theme-dot" data-biome-pick="tidepool" aria-pressed="false">Tide</button>
+          <button type="button" class="theme-dot" data-biome-pick="ember" aria-pressed="false">Ember</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="breadcrumb container" aria-label="Breadcrumbs">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/mottle-hide-and-seek/" aria-current="page">Mottle: Hide &amp; Seek Guide</a></li>
+      </ol>
+    </nav>
+
+    <section class="page-hero container" style="padding-bottom: 1rem;">
+      <div class="page-hero-card">
+        <p class="eyebrow">Playable Arena &amp; Frame-Data Field Manual</p>
+        <h1>Mottle: Hide &amp; Seek — Controls, Wardens &amp; S-Grade Strategy</h1>
+        <p class="lead">
+          <strong>Mottle: Hide &amp; Seek</strong> is a real-time camouflage survival browser game (originally created by Star Lord on <a href="https://www.8x.gg/apps/xPKXL5uurAzb6pAG" target="_blank" rel="noopener noreferrer" style="color: var(--accent-moss);">8x.gg</a>) built around one high-tension rule: <strong>moving makes you glow; freezing lets your skin sample the mottled earth beneath you.</strong> Practice right in the 4-biome arena below, then study the exact frame thresholds for Grade S runs.
+        </p>
+        <div class="meta-byline">
+          <span>By <a href="/about/">Jason Guo</a></span>
+          <span>&bull;</span>
+          <span>Verified against Gameplay 2.0 Engine</span>
+          <span>&bull;</span>
+          <span>Updated <time datetime="2026-12-14">Dec 14, 2026</time></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Playable Practice Stage -->
+    <section class="game-section container" aria-labelledby="practice-heading">
+      <div class="stage-shell">
+        <div class="stage-top">
+          <h2 id="practice-heading" style="margin: 0; font-size: 1.15rem;">Live 4-Biome Stealth Arena (Free Browser Play)</h2>
+          <div class="stage-controls-wrap">
+            <div class="game-actions" id="arcade-controls">
+              <button type="button" id="btn-sound" class="btn btn-ghost" aria-pressed="false">Sound: Off</button>
+              <button type="button" id="btn-fullscreen" class="btn btn-ghost" aria-pressed="false">Fullscreen</button>
+              <button type="button" id="btn-pause" class="btn btn-ghost">Pause</button>
+              <button type="button" id="btn-restart" class="btn btn-primary">New Run</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="arena-biome-strip">
+          <div class="biome-bar" role="group" aria-label="Select Arena Biome">
+            <span class="biome-label">Biome:</span>
+            <button type="button" class="biome-chip is-active" data-biome-pick="daylight" aria-pressed="true">Daylight Canopy</button>
+            <button type="button" class="biome-chip" data-biome-pick="forest" aria-pressed="false">Midnight Moss</button>
+            <button type="button" class="biome-chip" data-biome-pick="tidepool" aria-pressed="false">Abyssal Tidepool</button>
+            <button type="button" class="biome-chip" data-biome-pick="ember" aria-pressed="false">Ember Terrarium</button>
+          </div>
+        </div>
+
+        <div class="panel-inner">
+          <div class="hud hud-v2" aria-live="polite">
+            <div class="hud-stat"><span class="hud-label">Round</span><strong id="hud-round" class="hud-val">1</strong></div>
+            <div class="hud-stat"><span class="hud-label">Lives</span><strong id="hud-lives" class="hud-val hud-hearts">&#9829;&#9829;&#9829;</strong></div>
+            <div class="hud-stat"><span class="hud-label">Score</span><strong id="hud-score" class="hud-val">0</strong></div>
+            <div class="hud-stat"><span class="hud-label">Combo</span><strong id="hud-combo" class="hud-val">x1</strong></div>
+            <div class="hud-stat"><span class="hud-label">Best</span><strong id="hud-best" class="hud-val">0</strong></div>
+            <div class="hud-meter">
+              <div class="meter-top"><span class="hud-label">Camo</span><span id="hud-camo-text" class="meter-num">100% (Hidden)</span></div>
+              <div class="meter-track"><div id="hud-camo-bar" class="meter-fill meter-camo" style="--pct: 100%;"></div></div>
+            </div>
+            <div class="hud-meter">
+              <div class="meter-top"><span class="hud-label">Alert</span><span id="hud-alert-text" class="meter-num">0% (Safe)</span></div>
+              <div class="meter-track"><div id="hud-alert-bar" class="meter-fill meter-alert" style="--pct: 0%;"></div></div>
+            </div>
+          </div>
+
+          <div id="arena-wrap" class="arena-wrap">
+            <canvas id="mottle-canvas" width="960" height="540" tabindex="0" aria-label="Mottle Hide and Seek 4-biome stealth arena"></canvas>
+            <div class="arena-hud-floats">
+              <div id="arena-perk-pill" class="arena-perk-pill">Cover Patches: 1.6x Camo &bull; Avoid Twig Ripples</div>
+              <button type="button" id="btn-dash" class="arena-dash-btn" aria-label="Shadow Hop Dash">
+                <span class="dash-key">SPACE</span>
+                <span id="dash-label">Hop Ready</span>
+              </button>
+            </div>
+            <div id="arena-overlay" class="arena-overlay">
+              <div class="overlay-box">
+                <span id="overlay-grade" class="overlay-grade" hidden>GRADE S</span>
+                <h3 id="overlay-title">Mottle: Hide &amp; Seek 2.0</h3>
+                <p id="overlay-desc">
+                  Chain <strong>Combo x6</strong> fireflies, freeze inside <strong>Sanctuary Cover</strong> (1.6x Camo) for <strong>+75 Ghost Stealth</strong>, and tap <strong>Space / Hop</strong> for clutch +120 escapes.
+                </p>
+                <div class="overlay-btns">
+                  <button type="button" id="btn-start" class="btn btn-primary btn-lg">Start Run</button>
+                  <button type="button" id="btn-share" class="btn btn-ghost btn-lg" hidden>Copy Score Card</button>
+                </div>
+                <p id="share-feedback" class="share-feedback" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container prose-grid">
+      <article class="prose-card">
+        <h2>Desktop &amp; Mobile Controls Quick Reference</h2>
+        <p>
+          Whether you play on a laptop trackpad, mechanical keyboard, or phone touchscreen (rendered natively in a crisp <code>17:16</code> Retina aspect ratio on screens under 760px), every action maps to two simple inputs:
+        </p>
+        <ul>
+          <li><strong>Move &amp; Gather Fireflies:</strong> Hold and drag with your mouse or finger toward your target, or press <code>WASD</code> / <code>Arrow Keys</code>. While moving, your bioluminescence flares and your <strong>Camo %</strong> drops steadily.</li>
+          <li><strong>Blend Into Mottled Ground (Crypsis):</strong> Release your finger, mouse button, or movement keys completely. Standing still regenerates your Camo meter while your creature&rsquo;s dorsal patches sample the exact RGB pixels of the terrain beneath you.</li>
+          <li><strong>Shadow Hop Dash (3.0s Cooldown):</strong> Press <code>Space</code>, <code>Shift</code>, right-click, double-tap the arena, or tap the bottom-right <strong>Hop Ready</strong> button. If you dash out of an active red Seeker lock while Alert is <code>&ge;35%</code>, you score an instant <strong><code>CLUTCH HOP +120!</code></strong> and vent 20% Alert.</li>
+          <li><strong>Pause &amp; Fullscreen:</strong> Press <code>P</code> or <code>Esc</code> anytime to pause mid-wave, or toggle <strong>Fullscreen</strong> for distraction-free play.</li>
+        </ul>
+
+        <h2>Scoring Math, Power-Ups &amp; Seeker Warden Archetypes</h2>
+        <div class="table-wrap" role="region" aria-labelledby="mechanics-caption" tabindex="0">
+          <table class="compare-table">
+            <caption id="mechanics-caption">Exact Mottle: Hide &amp; Seek 2.0 scoring values, specimens, and Seeker Warden AI thresholds</caption>
+            <thead>
+              <tr>
+                <th scope="col">Mechanic / Entity</th>
+                <th scope="col">Unlock Wave</th>
+                <th scope="col">Exact Threshold or Behavior</th>
+                <th scope="col">Tactical Reward / Penalty</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Ghost Stealth</strong></td>
+                <td>Round 1+</td>
+                <td>Stand motionless at <strong>&ge;75% Camo</strong> while a Seeker beam passes over you (2.2s per-warden cooldown).</td>
+                <td><strong>+75 to +175 pts</strong> scaling per Ghost steal in the same round.</td>
+              </tr>
+              <tr>
+                <td><strong>Sanctuary Cover</strong></td>
+                <td>Round 1+</td>
+                <td>3&ndash;4 fern, mushroom, kelp, or basalt cover rings per arena.</td>
+                <td><strong>1.6&times; faster Camo recovery</strong>, faster Alert cooling (52/s vs 38/s), and 100% muted footsteps.</td>
+              </tr>
+              <tr>
+                <td><strong>Prism Spark Firefly</strong></td>
+                <td>Round 2+</td>
+                <td>Golden-violet pulsing specimen (1 spawns per wave starting Round 2).</td>
+                <td>Magnetizes all fireflies within a <strong>165px radius</strong> to spike your <strong>Combo x6</strong> multiplier.</td>
+              </tr>
+              <tr>
+                <td><strong>Cyan Queen Firefly</strong></td>
+                <td>All Rounds</td>
+                <td>High-speed cyan-gold comet crossing horizontally every 9&ndash;13.5 seconds.</td>
+                <td><strong>350 &times; Round pts</strong>, <strong>-40% Alert cooling</strong>, and <strong>+1 Dew Shield (&#9829;)</strong> if damaged.</td>
+              </tr>
+              <tr>
+                <td><strong>Twin-Beam Lighthouse</strong></td>
+                <td>Round 3+</td>
+                <td>Projects two opposing 180&deg; beams rotating continuously.</td>
+                <td>Cannot lock-turn onto you, making it the easiest warden to farm for Ghost Stealth bonuses!</td>
+              </tr>
+              <tr>
+                <td><strong>Acoustic Tracker Warden</strong></td>
+                <td>Round 4+</td>
+                <td>Senses unmuffled movement within 235px and turns toward twig/water sound ripples within 320px.</td>
+                <td>Use twig ripples deliberately as decoys, then Shadow Hop into Sanctuary Cover.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>3 Proven Tactics to Reach Grade S (4,500+ Points)</h2>
+        <h3>1. Farm Twin-Beam Sweepers From Sanctuary Cover</h3>
+        <p>
+          New players treat Seeker spotlights solely as hazards to run away from. High-scoring players actually <em>park inside</em> a Sanctuary Cover patch right along a Seeker&rsquo;s sweep arc. Because your first Ghost Stealth in a wave awards <code>+75</code>, your second awards <code>+100</code>, and subsequent steals climb up to <code>+175</code> every 2.2 seconds, farming three beam passes before collecting the final firefly adds over <code>+400</code> risk-free points per round.
+        </p>
+
+        <h3>2. Save the Prism Spark for Mid-Wave</h3>
+        <p>
+          From Round 2 onward, resist grabbing the glowing Prism Spark while your combo meter is still at <code>x1</code>. Collect two ordinary boundary fireflies first so your combo reaches <code>x3</code>, then dash through the Prism Spark — every magnetized firefly pulled into your orbit will cash out at <code>x4</code>, <code>x5</code>, and <code>x6</code>!
+        </p>
+
+        <h3>3. Protect Your Perfect Stealth Wave Bonus (+450)</h3>
+        <p>
+          Clearing a wave normally awards <code>+250</code> points, but finishing a round without losing a single Dew Shield upgrades that payout to <strong><code>PERFECT STEALTH +450</code></strong>. Never greed for a final firefly when your Alert gauge is above <code>65%</code> — duck into cover, let Alert cool to zero, or intercept a Cyan Queen first. Ready to test your routing against other players on an identical map? Try today&rsquo;s <a href="/daily/">Daily Mottle Seed</a>.
+        </p>
+
+        <h2>Troubleshooting: Why Mottle Won&rsquo;t Load on Some Wrapper Sites</h2>
+        <p>
+          If you searched for <em>&ldquo;Mottle game not working&rdquo;</em> or saw a blank frame on third-party game portals, the cause is almost always 8x.gg&rsquo;s <code>Content-Security-Policy: frame-ancestors</code> header, which forbids unauthorized websites from embedding Star Lord&rsquo;s app inside an <code>&lt;iframe&gt;</code>. Our edition runs natively on first-party HTML5 Canvas with zero external iframe dependencies, and automatically pauses its render loop when scrolled off-screen to save mobile battery.
+        </p>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="accordion">
+          <details open>
+            <summary>Who created the original Mottle &ndash; Hide &amp; Seek browser game?</summary>
+            <div class="faq-body">
+              <p><em>Mottle &ndash; Hide &amp; Seek</em> was created by independent developer Star Lord on <a href="https://www.8x.gg/apps/xPKXL5uurAzb6pAG" target="_blank" rel="noopener noreferrer">8x.gg</a>. IsMottleAGame.net provides an independent multi-biome HTML5 Canvas homage alongside verified <a href="/mottle-scrabble-word/">Scrabble &amp; NYT wordplay tools</a>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How do you trigger Ghost Stealth in Mottle: Hide &amp; Seek?</summary>
+            <div class="faq-body">
+              <p>Stop moving before a Seeker light cone reaches you so your Camo meter climbs to 75% or higher. When the spotlight sweeps over your camouflaged sprite, you evade detection and earn +75 to +175 Ghost Stealth bonus points.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What do the 3 Dew Shields and Spore Cloak do?</summary>
+            <div class="faq-body">
+              <p>You begin every run with 3 Dew Shields (&#9829;&#9829;&#9829;). Reaching 100% Alert consumes 1 Dew Shield and deploys a 1.65-second emergency Spore Cloak so you can reposition safely. Catching a Cyan Queen Firefly restores 1 lost shield.</p>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <aside class="sidebar-stack" aria-label="Field Compendium Links">
+        <div class="side-card">
+          <h2>More Mottle Guides</h2>
+          <ul class="side-links">
+            <li><a href="/daily/"><span>Today&rsquo;s Daily Mottle Seed</span><span>&rarr;</span></a></li>
+            <li><a href="/is-mottle-a-board-game/"><span>Is Mottle a Board Game?</span><span>&rarr;</span></a></li>
+            <li><a href="/mottle-scrabble-word/"><span>MOTTLE Scrabble &amp; Hooks</span><span>&rarr;</span></a></li>
+            <li><a href="/games-like-mottle/"><span>7 Games Like Mottle</span><span>&rarr;</span></a></li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h2>IsMottleAGame.net</h2>
+          <p style="margin: 0; font-size: 0.86rem; color: var(--text-secondary);">
+            Independent dual-mode HTML5 camouflage stealth arcade &amp; wordplay reference maintained by <a href="/about/" style="text-decoration: underline;">Jason Guo</a>. Original <em>Mottle &ndash; Hide &amp; Seek</em> concept by Star Lord on <a href="https://www.8x.gg/apps/xPKXL5uurAzb6pAG" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">8x.gg</a>.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h2>Arcade &amp; Field Guides</h2>
+          <ul>
+            <li><a href="/daily/">Daily Mottle Seed Challenge</a></li>
+            <li><a href="/mottle-hide-and-seek/" aria-current="page">Hide &amp; Seek Strategy &amp; Controls</a></li>
+            <li><a href="/is-mottle-a-board-game/">Is Mottle a Board Game?</a></li>
+            <li><a href="/mottle-scrabble-word/">Mottle Scrabble &amp; NYT Word Guide</a></li>
+            <li><a href="/games-like-mottle/">Games Like Mottle (No Download)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Editorial &amp; Trust</h2>
+          <ul>
+            <li><a href="/about/">About &amp; Editorial Process</a></li>
+            <li><a href="/privacy/">Privacy &amp; Cookie Policy</a></li>
+            <li><a href="/terms/">Terms of Use</a></li>
+            <li><a href="/contact/">Contact &amp; Corrections</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-disclaimer">
+        <span>Unofficial independent fan &amp; lexicon project &bull; Not affiliated with 8x.gg, Star Lord, Hasbro, Mattel, or The New York Times.</span>
+        <span>Last verified: <time datetime="2026-12-14">Dec 14, 2026</time></span>
+      </div>
+    </div>
+  </footer>
+  <script defer src="/game.js"></script>
+</body>
+</html>
